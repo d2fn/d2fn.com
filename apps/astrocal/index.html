@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Astrocal</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='5' fill='%23efe8da'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,560&family=Outfit:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <p class="mark">Astrocal</p>
+      <div class="year-line">
+        <button type="button" class="year-step" id="year-prev" aria-label="Previous year">‹</button>
+        <h1><button type="button" class="year-open" id="year">2026</button></h1>
+        <button type="button" class="year-step" id="year-next" aria-label="Next year">›</button>
+      </div>
+      <button type="button" class="where" id="where"></button>
+      <div class="print-group">
+        <label class="print-format-label" for="print-format">Format</label>
+        <select id="print-format" class="print-format">
+          <option value="year">Year poster</option>
+          <option value="halves">Half-year pages</option>
+          <option value="quarters">Quarterly pages</option>
+          <option value="months">Monthly pages</option>
+        </select>
+        <button type="button" id="print" class="print">Print</button>
+      </div>
+    </div>
+    <p id="status" class="status" aria-live="polite"></p>
+    <ul class="legend" aria-label="Legend">
+      <li><button type="button" data-mark="new" aria-pressed="false"><span class="glyph" data-glyph="new"></span> New</button></li>
+      <li><button type="button" data-mark="first" aria-pressed="false"><span class="glyph" data-glyph="first"></span> First</button></li>
+      <li><button type="button" data-mark="full" aria-pressed="false"><span class="glyph" data-glyph="full"></span> Full</button></li>
+      <li><button type="button" data-mark="last" aria-pressed="false"><span class="glyph" data-glyph="last"></span> Last</button></li>
+      <li><button type="button" data-mark="equinox" aria-pressed="false"><span class="glyph" data-glyph="equinox"></span> Equinox</button></li>
+      <li><button type="button" data-mark="solstice" aria-pressed="false"><span class="glyph" data-glyph="solstice"></span> Solstice</button></li>
+      <li><button type="button" data-mark="meteor" aria-pressed="false"><span class="glyph" data-glyph="meteor"></span> Meteor</button></li>
+      <li><button type="button" data-mark="solar" aria-pressed="false"><span class="glyph" data-glyph="solar"></span> Solar</button></li>
+      <li><button type="button" data-mark="lunar" aria-pressed="false"><span class="glyph" data-glyph="lunar"></span> Lunar</button></li>
+    </ul>
+  </header>
+  <main id="cal" class="year" aria-label="Astronomy calendar"></main>
+  <div id="day-pop" class="popover" role="dialog" aria-modal="false" tabindex="-1" hidden></div>
+  <dialog id="place-dialog" class="place-dialog" aria-labelledby="place-title">
+    <form id="place-form">
+      <div class="pop-head">
+        <h2 id="place-title" class="pop-title">Set your location</h2>
+        <button type="button" class="pop-close" id="place-close" aria-label="Close">×</button>
+      </div>
+      <p class="place-hint">Click the map to choose a latitude and longitude. Drag the pin to adjust it.</p>
+      <div id="place-map" class="place-map" role="application" aria-label="Map. Click to choose a latitude and longitude."></div>
+      <p id="place-map-note" class="place-note" hidden>The map didn’t load. Enter a latitude and longitude below.</p>
+      <div class="place-coords">
+        <label>Latitude
+          <input id="place-lat" name="lat" inputmode="decimal" autocomplete="off" spellcheck="false" required>
+        </label>
+        <label>Longitude
+          <input id="place-lon" name="lon" inputmode="decimal" autocomplete="off" spellcheck="false" required>
+        </label>
+      </div>
+      <p id="place-label" class="place-label"></p>
+      <p id="place-zone" class="place-zone"></p>
+      <div class="place-actions">
+        <button type="button" class="print" id="place-locate">My location</button>
+        <button type="submit" class="print place-save">Use this place</button>
+      </div>
+      <p id="place-error" class="place-error" role="alert"></p>
+    </form>
+  </dialog>
+  <dialog id="year-dialog" class="place-dialog year-dialog" aria-labelledby="year-title">
+    <form id="year-form">
+      <div class="pop-head">
+        <h2 id="year-title" class="pop-title">Set the year</h2>
+        <button type="button" class="pop-close" id="year-close" aria-label="Close">×</button>
+      </div>
+      <p class="place-hint">Moon phases, seasons, and meteor showers follow this year. A solar eclipse is marked where its path crosses your location.</p>
+      <label class="year-field">Year
+        <input id="year-input" name="year" inputmode="numeric" autocomplete="off" spellcheck="false">
+      </label>
+      <div class="place-actions">
+        <button type="button" class="print" id="year-today">This year</button>
+        <button type="submit" class="print place-save">Show this year</button>
+      </div>
+      <p id="year-error" class="place-error" role="alert"></p>
+    </form>
+  </dialog>
+  <noscript>This calendar needs JavaScript to lay out the year.</noscript>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

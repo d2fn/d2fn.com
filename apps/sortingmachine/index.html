@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sorting Machine · Dietrich Featherston</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Sorting Machine (2012)</h1>
+      <a href="/">Dietrich Featherston</a>
+    </header>
+		<br/>
+		<i>Adapted from the original Processing code presented at a Heroku hack day ~2012. Watch the original film <a href="https://vimeo.com/63004858">here</a>.
+		</i>
+    <div class="settings">
+      <label>Algorithm
+        <select id="algorithm"><option value="quick">Quicksort</option><option value="bubble">Bubble sort</option></select>
+      </label>
+      <label>Input
+        <select id="order"><option value="random">Random</option><option value="reverse">Reverse</option><option value="ordered">Ordered</option></select>
+      </label>
+      <label>Size
+        <select id="size"><option>15</option><option selected>30</option></select>
+      </label>
+      <button id="shuffle">Shuffle</button>
+    </div>
+    <canvas id="bars" role="img" aria-label="Array, with bar height showing value"></canvas>
+    <div class="transport">
+      <button id="play">Play</button>
+      <button id="prev" aria-label="Previous step">←</button>
+      <button id="next" aria-label="Next step">→</button>
+      <input id="seek" type="range" min="0" value="0" aria-label="Step">
+      <output id="count"></output>
+      <select id="speed" aria-label="Speed"><option value=".5">½×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option></select>
+    </div>
+    <div class="modes" role="group" aria-label="View">
+      <button aria-pressed="true">Sheet music</button>
+      <button aria-pressed="false">Snapshots</button>
+      <button aria-pressed="false">Radial</button>
+      <button aria-pressed="false">Banner</button>
+    </div>
+    <p id="caption"></p>
+    <canvas id="score" role="img" aria-describedby="caption"></canvas>
+    <footer>
+      <p>Select a mark to jump to that step. Space plays or pauses. Arrow keys step through the sort.</p>
+    </footer>
+  </main>
+</body>
+</html>

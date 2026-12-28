@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kobayashi — Data Flow Demo</title>
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>Kobayashi <span class="subtitle">— animated data flow</span></h1>
+      <div class="legend">
+        <span><span class="dot" style="background: #58a6ff"></span>1 s write</span>
+        <span><span class="dot" style="background: #79c0ff"></span>1 m write</span>
+        <span><span class="dot" style="background: #a371f7"></span>1 h write</span>
+        <span><span class="dot" style="background: var(--query)"></span>query</span>
+        <span><span class="dot" style="background: var(--result)"></span>result</span>
+        <span style="color: var(--warn)">▮ aging file</span>
+        <span style="color: var(--error)">▮ expired (unlink)</span>
+      </div>
+    </div>
+    <div class="controls">
+      <button id="playBtn">▶ Play</button>
+      <button id="queryBtn" class="primary">Issue Petrie query</button>
+      <label>auto-query <input type="checkbox" id="autoQuery"></label>
+      <label>speed <input type="range" id="speed" min="0.5" max="3" step="0.1" value="1.2"></label>
+      <button id="resetBtn">Reset</button>
+    </div>
+  </header>
+
+  <div class="stage">
+    <svg id="scene" viewBox="0 0 1280 1440" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrowhead" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+          <path d="M0,0 L6,3 L0,6 Z" fill="#4b5563"/>
+        </marker>
+        <marker id="arrowhead-q" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+          <path d="M0,0 L6,3 L0,6 Z" fill="#d29922"/>
+        </marker>
+      </defs>
+
+      <!-- ===== SECTION 1: WRITE PATH ===== -->
+      <text x="40" y="36" class="section-label">1. Write path</text>
+
+      <!-- Meters -->
+      <g id="meters">
+        <text x="80" y="64" class="sublabel">meters</text>
+        <circle cx="60" cy="100" r="6" class="meter"/>
+        <circle cx="80" cy="92" r="6" class="meter"/>
+        <circle cx="100" cy="108" r="6" class="meter"/>
+        <circle cx="80" cy="118" r="6" class="meter"/>
+      </g>
+
+      <!-- Collector -->
+      <g>
+        <rect x="150" y="82" width="100" height="46" rx="6" class="box"/>
+        <text x="200" y="100" class="label">collector</text>
+        <text x="200" y="118" class="sublabel">TLS, persistent</text>
+      </g>
+
+      <!-- Streaming tier + Kafka producer -->
+      <g>
+        <rect x="280" y="82" width="120" height="46" rx="6" class="box"/>
+        <text x="340" y="100" class="label">streaming tier</text>
+        <text x="340" y="118" class="sublabel">kafka producer · 1s blocks</text>
+      </g>
+
+      <!-- Kafka broker -->
+      <g>
+        <rect x="425" y="82" width="90" height="46" rx="6" class="box"/>
+        <text x="470" y="98" class="label">Kafka</text>
+        <line x1="436" y1="110" x2="504" y2="110" stroke="#374151" stroke-width="0.7"/>
+        <line x1="436" y1="116" x2="504" y2="116" stroke="#374151" stroke-width="0.7"/>
+        <line x1="436" y1="122" x2="504" y2="122" stroke="#374151" stroke-width="0.7"/>
+      </g>
+
+      <!-- Kafka consumer with rollups -->
+      <g>
+        <rect x="540" y="82" width="130" height="46" rx="6" class="box"/>
+        <text x="605" y="100" class="label">kafka consumer</text>
+        <text x="605" y="118" class="sublabel">emits 1 s · 1 m · 1 h blocks</text>
+      </g>
+
+      <!-- Kobayashi with three resolution rails -->
+      <g>
+        <rect x="700" y="68" width="160" height="88" rx="8" class="box kobayashi"/>
+        <text x="780" y="84" class="label">Kobayashi</text>
+        <text x="780" y="98" class="sublabel">backend router</text>
+        <text x="712" y="117" class="sublabel left" style="fill:#58a6ff">1 s</text>
+        <text x="712" y="133" class="sublabel left" style="fill:#79c0ff">1 m</text>
+        <text x="712" y="149" class="sublabel left" style="fill:#a371f7">1 h</text>
+        <line x1="735" y1="114" x2="855" y2="114" stroke="#1e3148" stroke-width="0.7" stroke-dasharray="3 2"/>
+        <line x1="735" y1="130" x2="855" y2="130" stroke="#1e3148" stroke-width="0.7" stroke-dasharray="3 2"/>
+        <line x1="735" y1="146" x2="855" y2="146" stroke="#1e3148" stroke-width="0.7" stroke-dasharray="3 2"/>
+      </g>
+
+      <!-- Riak clusters -->
+      <g>
+        <rect x="900" y="40" width="180" height="44" rx="6" class="box"/>
+        <text x="990" y="58" class="label">Riak — SSD cluster</text>
+        <text x="990" y="74" class="sublabel">1 s data · bitcask_expiry_secs</text>
+      </g>
+      <g>
+        <rect x="900" y="126" width="180" height="44" rx="6" class="box"/>
+        <text x="990" y="144" class="label">Riak — HDD cluster</text>
+        <text x="990" y="160" class="sublabel">1 m + 1 h · EventHorizon tombstones</text>
+      </g>
+
+      <!-- Arrows: main horizontal chain -->
+      <path d="M 115 105 L 145 105" class="arrow" marker-end="url(#arrowhead)"/>
+      <path d="M 250 105 L 275 105" class="arrow" marker-end="url(#arrowhead)"/>
+      <path d="M 400 105 L 420 105" class="arrow" marker-end="url(#arrowhead)"/>
+      <path d="M 515 105 L 535 105" class="arrow" marker-end="url(#arrowhead)"/>
+
+      <!-- Consumer → Kobayashi rails (three parallel resolutions) -->
+      <path d="M 670 92 C 685 92, 690 114, 700 114" class="arrow" marker-end="url(#arrowhead)"/>
+      <path d="M 670 105 C 685 105, 690 130, 700 130" class="arrow" marker-end="url(#arrowhead)"/>
+      <path d="M 670 118 C 685 118, 690 146, 700 146" class="arrow" marker-end="url(#arrowhead)"/>
+
+      <!-- Kobayashi → Riak clusters -->
+      <path d="M 860 114 C 880 108, 890 78, 898 64" class="arrow" marker-end="url(#arrowhead)"/>
+      <path d="M 860 130 C 880 138, 890 144, 898 148" class="arrow" marker-end="url(#arrowhead)"/>
+      <path d="M 860 146 C 880 150, 890 150, 898 150" class="arrow" marker-end="url(#arrowhead)"/>
+
+      <!-- ===== SECTION 2: STORAGE ===== -->
+      <line x1="40" y1="200" x2="1240" y2="200" stroke="#1c2533" stroke-width="1"/>
+      <text x="40" y="226" class="section-label">2. Riak storage, vnode view</text>
+      <text x="1240" y="226" class="clock" id="clockText" text-anchor="end">t = 00:00</text>
+
+      <!-- SSD column header -->
+      <g>
+        <text x="220" y="258" class="label left">SSD cluster — 1 s data</text>
+        <text x="220" y="276" class="sublabel left">bitcask_expiry_secs = 20 (Bitcask config)</text>
+        <text x="220" y="292" class="sublabel left" style="fill: var(--muted)">file rotation every ~4 s</text>
+      </g>
+
+      <!-- HDD column header -->
+      <g>
+        <text x="690" y="258" class="label left">HDD cluster — 1 m + 1 h data</text>
+        <text x="690" y="276" class="sublabel left">EventHorizon tombstones, same Bitcask mod → same unlink behavior</text>
+        <text x="690" y="292" class="sublabel left" style="fill: var(--muted)">file rotation every ~12 s · expiry ≈ 60 s</text>
+      </g>
+
+      <g id="ssd-files"></g>
+      <g id="hdd-files"></g>
+
+      <!-- ===== SECTION 3: READ PATH DETAIL ===== -->
+      <line x1="40" y1="610" x2="1240" y2="610" stroke="#1c2533" stroke-width="1"/>
+      <text x="40" y="636" class="section-label">3. Read path detail — plan, fetch, filter, aggregate</text>
+
+      <!-- Query panel (left) -->
+      <foreignObject x="40" y="660" width="420" height="470">
+        <div xmlns="http://www.w3.org/1999/xhtml" class="query-panel">
+          <div class="qp-title">Petrie query</div>
+          <p class="qp-en">
+            Find <span class="hl">45 minutes</span> of <span class="hl">total</span> traffic
+            seen on <span class="hl">meters 1, 2, 226, &amp; 301</span>
+            starting <span class="hl">18 hours ago</span>, broken down by
+            <span class="hl">minute</span> and <span class="hl">peer ip</span>,
+            retain <span class="hl">top 10</span> by the
+            <span class="hl">ratio of retransmits to packets</span>.
+          </p>
+<pre class="qp-code"><span class="kw">get</span> volume_1s_meter_ip [
+  meter <span class="kw">in</span> {<span class="lit">1</span>, <span class="lit">2</span>, <span class="lit">226</span>, <span class="lit">301</span>};
+  epochMillis <span class="kw">from</span> <span class="lit">-18h</span> <span class="kw">for</span> <span class="lit">45m</span>;
+]
+<span class="kw">categorize</span>
+  <span class="fn">sum</span>(ingress)            <span class="kw">as</span> ingress,
+  <span class="fn">sum</span>(egress)             <span class="kw">as</span> egress,
+  <span class="fn">sum</span>(ingressPackets + egressPackets) <span class="kw">as</span> packets,
+  <span class="fn">sum</span>(retransmits)        <span class="kw">as</span> retransmits,
+  <span class="fn">mean</span>(appRttUsec/<span class="lit">1000</span>) <span class="kw">as</span> appRttMs
+<span class="kw">by</span>
+  epochMillis/<span class="lit">60</span>/<span class="lit">1000</span>*<span class="lit">60</span>*<span class="lit">1000</span> as ts_minute, ip
+<span class="kw">retain</span>
+  <span class="kw">top</span> <span class="lit">10</span>
+  <span class="kw">per</span> ts_minute
+  <span class="kw">on</span> retransmits/packets</pre>
+        </div>
+      </foreignObject>
+
+      <!-- Grid panel (right) -->
+      <text x="540" y="676" class="label left">Cube storage — volume_1s_meter_ip</text>
+      <text x="540" y="692" class="sublabel left">major-time × meter-partition · each cell ≈ 80 KB pre-blocked tuples</text>
+
+      <!-- Range bar over query window (drawn first, behind grid lines). -->
+      <rect id="rangeBar" x="812" y="698" width="180" height="14" rx="2" fill="#2a313c" stroke="#ec407a" stroke-width="1.5" opacity="0.85"/>
+      <text id="rangeBarLabel" x="902" y="708" class="sublabel" style="fill:#c9d1d9">45 min window</text>
+      <text x="1226" y="708" class="sublabel" style="fill: var(--muted); text-anchor: end">Time →</text>
+
+      <!-- Column header / column labels / grid cells / overlays / bars / row labels — populated by JS -->
+      <g id="col-labels"></g>
+      <g id="grid-cells"></g>
+      <g id="grid-overlays"></g>
+      <g id="meter-bars"></g>
+      <g id="row-labels"></g>
+
+      <!-- Step indicator box -->
+      <g>
+        <rect x="540" y="1010" width="700" height="92" rx="6" class="box"/>
+        <text x="556" y="1036" class="label left" id="stepTitle">Step 1: planner computes key set</text>
+        <text x="556" y="1060" class="sublabel left" id="stepDetail">major/minor/partition alignment → deterministic block keys</text>
+        <text x="556" y="1080" class="sublabel left" id="stepCount" style="fill: #79c0ff">15 keys (limit 60) — accepted</text>
+        <!-- step pills -->
+        <g id="stepPills"></g>
+      </g>
+
+      <!-- ===== SECTION 4: QUERY PATH ===== -->
+      <line x1="40" y1="1120" x2="1240" y2="1120" stroke="#1c2533" stroke-width="1"/>
+      <text x="40" y="1146" class="section-label">4. Query path</text>
+
+      <!-- Kobayashi container — parser / planner / multiget all live inside Kobayashi.
+           Container is tall enough that the "Kobayashi" label sits cleanly above the inner boxes. -->
+      <rect x="24" y="1160" width="556" height="108" rx="10"
+        fill="#0f1f30" fill-opacity="0.45"
+        stroke="#58a6ff" stroke-width="1.5" stroke-dasharray="6 4"/>
+      <text x="38" y="1178"
+        style="fill:#58a6ff; font-weight:600; font-size:11px; letter-spacing:0.08em; text-transform:uppercase;">Kobayashi</text>
+
+      <!-- Petrie parser -->
+      <g>
+        <rect x="40" y="1190" width="140" height="60" rx="6" class="box"/>
+        <text x="110" y="1214" class="label">Petrie parser</text>
+        <text x="110" y="1232" class="sublabel">get · categorize · retain</text>
+      </g>
+
+      <!-- Query planner -->
+      <g>
+        <rect x="220" y="1190" width="140" height="60" rx="6" class="box"/>
+        <text x="290" y="1214" class="label">QueryPlanner</text>
+        <text x="290" y="1232" class="sublabel">cost = # keys, preflight reject</text>
+      </g>
+
+      <!-- Multiget -->
+      <g>
+        <rect x="400" y="1190" width="140" height="60" rx="6" class="box"/>
+        <text x="470" y="1214" class="label">Multiget</text>
+        <text x="470" y="1232" class="sublabel">streams as keys land</text>
+      </g>
+
+      <!-- Query arrows -->
+      <path d="M 180 1220 L 215 1220" class="arrow" marker-end="url(#arrowhead-q)"/>
+      <path d="M 360 1220 L 395 1220" class="arrow" marker-end="url(#arrowhead-q)"/>
+      <!-- Multiget reads upward into the read-detail grid (which visualizes the blocks fetched) -->
+      <path d="M 470 1190 C 470 1140, 470 1100, 470 1050" stroke="#3b3324" stroke-width="1" stroke-dasharray="3 3" fill="none"/>
+      <text x="478" y="1140" class="sublabel" style="fill:#7d6730; text-anchor:start">reads visible blocks (see §3)</text>
+      <!-- Multiget → dashboard -->
+      <path d="M 540 1220 L 700 1230" class="arrow" marker-end="url(#arrowhead)"/>
+
+      <!-- Dashboard -->
+      <g>
+        <rect x="700" y="1150" width="540" height="240" rx="8" class="box"/>
+        <text x="720" y="1174" class="label left">Customer dashboard</text>
+        <text x="720" y="1190" class="sublabel left">line chart / CSV export over arbitrary time range</text>
+        <!-- Chart drawn as native SVG. -->
+        <g id="chart-svg" transform="translate(720, 1202)"></g>
+      </g>
+
+      <!-- Particles overlay -->
+      <g id="particles"></g>
+    </svg>
+  </div>
+
+  <footer>
+    <span>writes/s: <b id="statWrites">0</b></span>
+    <span>SSD files: <b id="statSsd">0</b></span>
+    <span>HDD files: <b id="statHdd">0</b></span>
+    <span>files unlinked: <b id="statExpired">0</b></span>
+    <span>queries served: <b id="statQueries">0</b></span>
+    <span>t = <b id="statClock">00:00</b></span>
+  </footer>
+
+  <div class="narration">
+    <p style="margin-top:4px"><b style="color:var(--fg)">What you're watching.</b>
+      Pre-blocked write tuples leave the meters, transit the collector, and reach the streaming tier — which
+      acts as the Kafka <em>producer</em>. The Kafka topic then feeds a single Kafka <em>consumer</em> that
+      emits three resolution-tagged block streams in parallel: <span style="color:#58a6ff">1 s</span>,
+      <span style="color:#79c0ff">1 m</span>, and <span style="color:#a371f7">1 h</span>. All three rails
+      hit Kobayashi, which routes by major-block size — 1 s goes to the SSD Riak cluster, 1 m and 1 h to
+      the HDD cluster. Each cluster's Bitcask data files appear in section 2, newest at the top of each stack.
+      <b style="color:var(--fg)">Files turn amber as they approach their retention horizon and red the moment
+      they cross it — at which point the modified Bitcask unlinks the whole file in one filesystem op.</b>
+      The 1 s tier reaches that state via <code>bitcask_expiry_secs</code> aging; the 1 m tier reaches it via
+      <code>EventHorizon</code> tombstones — same outcome, one storage-engine modification. Click
+      <b style="color:var(--fg)">Issue Petrie query</b> to send a query: parser → planner → multiget, then a
+      fan-out read against the visible files (briefly highlighted) and a result point landing in the dashboard chart.
+      Chart values follow a sum of sine waves so the series has an organic, seasonal shape.</p>
+  </div>
+</main>
+
+<script type="module" src="./app.js"></script>
+</body>
+</html>

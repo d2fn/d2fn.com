@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fossil Record · Dietrich Featherston</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <main>
+    <header><h1>Fossil Record (2011)</h1><a href="/">Dietrich Featherston</a></header>
+		<br/>
+		<i>Adapted from one of my Processing projects ~2011. Watch the original film <a href="https://vimeo.com/54324820">here</a>.</i>
+    <div class="tools">
+      <input type="search" id="search" placeholder="Search the fossil record" aria-label="Search taxonomy" autocomplete="off" spellcheck="false">
+      <label>Sort by <select id="sort">
+        <option value="original">Original order</option>
+        <option value="first">First appearance</option>
+        <option value="last">Last appearance</option>
+        <option value="span" selected>Longest span</option>
+        <option value="phylum">Phylum</option>
+        <option value="group">Class</option>
+        <option value="family">Family</option>
+        <option value="habitat">Habitat</option>
+      </select></label>
+      <label>Rows <select id="density">
+        <option value="2">Dense</option>
+        <option value="6">Medium</option>
+        <option value="20">Labeled</option>
+      </select></label>
+      <button id="reset">Reset</button>
+    </div>
+    <div id="legend" role="group" aria-label="Filter by primary habitat"></div>
+    <div id="info"><div><span id="taxonomy"></span> <button id="unpin" hidden>Unpin ×</button></div><div id="range"></div></div>
+    <div id="plot" tabindex="0" role="group" aria-label="Fossil timeline" aria-describedby="help">
+      <canvas id="bars" aria-hidden="true"></canvas>
+      <canvas id="overlay" aria-hidden="true"></canvas>
+    </div>
+    <div class="status">
+      <output id="count"></output>
+      <button id="period" title="Clear selected interval"></button>
+      <div><button id="prev" aria-label="Previous page">↑</button><button id="next" aria-label="Next page">↓</button></div>
+    </div>
+    <footer>
+      <p id="help">Each row traces one fossil record from left to right. Point to inspect a row. Click its name to pin it. Click a column to trace that interval to the overview, or drag the strip on the right to navigate.</p>
+      <details><summary>Keys and data</summary>
+        <p>Type to search. Press a period to clear the search or Escape to release the selection. Use [ and ] to scroll one row, or Page Up and Page Down to scroll a page. Use ← and → to move through time.</p>
+        <p>Sort with Shift and a letter. S for first appearance, E for last, D for span, P for phylum, C for class, F for family, H for habitat.</p>
+        <p>This edition uses the 45 tables from the original Processing sketch. The 86 intervals retain their original names and have equal widths regardless of duration. Every nonempty observation counts, including uncertain ones. Color follows the first habitat code. Span measures the distance between first and last observations in columns.</p>
+      </details>
+    </footer>
+  </main>
+</body>
+</html>

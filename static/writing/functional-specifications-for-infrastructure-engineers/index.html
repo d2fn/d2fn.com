@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Functional Specifications for Infrastructure Engineers · Dietrich Featherston</title>
+  <meta name="author" content="Dietrich Featherston">
+  <link rel="stylesheet" href="/writing/styles.css">
+</head>
+<body>
+  <nav><a href="/">Dietrich Featherston</a><a href="/writing/">Writing</a></nav>
+  <main>
+    <article>
+      <header>
+        <time datetime="2013-01-28">January 28, 2013</time>
+        <h1>Functional Specifications for Infrastructure Engineers</h1>
+      </header>
+
+      <h2>Intro</h2>
+      <p>If you plan on writing some software, this is for you. If you are planning on writing software in a distributed system—doubly so. The following axioms have been helpful in guiding my engineering efforts in the past. I’ll refer to them a few times here.</p>
+
+      <blockquote><p><strong>Axiom #1: A service isn’t “fully designed” until it is in production and is fast enough for your needs.</strong></p></blockquote>
+
+      <p>And another.</p>
+
+      <blockquote><p><strong>Axiom #2: Systems are more likely to break at the interfaces than anywhere else.</strong></p></blockquote>
+
+      <p>“Interface” has a broad definition here and can refer to anything from your use of third party libraries to dependence on a service running in another address space. The idea here is that isolated codebases are easier to reason about and tend to be better behaved than their aggregate counterparts.</p>
+
+      <p>A functional specification is the artifact of structured thought about an engineering problem which aids in its implementation. Let’s talk about what form this should take and why you should go through with it.</p>
+
+      <h2>Why should you write a functional specification?</h2>
+      <p>The primary goal of a functional specification is to profitably prevent many conceptual and design errors from entering the implementation phase of a program or, worse, becoming part of a fully designed program (per axiom #1). Catching these problems early means we can address them more cheaply. During the process, you and your colleagues should also begin to form a clear mental model of the work before it is fully designed.</p>
+
+      <h2>What should be covered in a functional specification?</h2>
+      <p>In no particular order, here are some focus areas.</p>
+
+      <h3>Specify product impact</h3>
+      <p>If the proposed work is required for the advancement of your product or describes a new product area, that should comprise much of the specification work.</p>
+
+      <h3>Blackbox the proposed work</h3>
+      <p>Describe the inputs and outputs of the system you plan to build. Use diagrams and quality prose. If you later realize you’ve missed something, it’s a good idea to add it and consider it in light of the specification as a whole. Focus here on <em>what</em> the system does and <em>why</em>. Avoid discussion of <em>how</em>. Don’t muddy this part of the discussion with how ZooKeeper will be used or that persistent data will be stored in Riak, for example. Instead focus on orienting yourself and your colleagues to the responsibilities of the system. This is where you grease the cognitive wheels and lay a foundation for the rest of the discussion.</p>
+
+      <h3>Describe public interfaces</h3>
+      <p>If the service exposes a public interface, document its behavior before building it. You’ll need to revisit this once the system is fully designed (per axiom #1) but, since this is externally visible behavior, the importance of addressing it during specification can’t be overstated. If you are describing an HTTP REST API, give attention to each endpoint and its inputs and outputs.</p>
+
+      <h3>Specify messaging and interactions with other services</h3>
+      <p>Services seldom run in isolation. With rare exception, your service will interact with one or more other services. A functional specification should describe these interactions. See axiom #2 for why this part of a specification is so important. Be specific. This means documenting both the <em>syntax</em> and the <em>semantics</em> of any messaging between services in addition to the intended transport. Describe what happens in the event of message loss, for example. If you plan to be reliant on HTTP idempotency, say so.</p>
+
+      <p>Specifying these interactions can be tricky because the boundary between <em>what</em> the service does and <em>how</em> it does it blurs. This is normal, so don’t fret. Just be aware of this fact and choose your words appropriately. It is usually helpful to frame this discussion in terms of the blackbox work done earlier.</p>
+
+      <h3>Describe projected operational burden</h3>
+      <p>The spec should help those responsible for operating the service understand the projected operational burden. The goal here is not to write an operational playbook. That is not yet possible at this stage of the process. But you should set some expectations. If a database, queue, or other storage subsystem is required, then say so. If you expect a lot of file descriptor churn, that’s also a good thing to include. Describe the health checks you plan to write that continuously assert the health of this service. If possible, estimate required hardware resources.</p>
+
+      <h3>Plan for redundancy</h3>
+      <p>Describe your redundancy plan. How will the overall service continue to function if one instance experiences total or partial failure? How will workload be distributed amongst instances of the service? Do instances of this service need to coordinate amongst themselves or other services?</p>
+
+      <p>Mindful attention to failure pathology is a critical part of the specification. Bear in mind that failures tend to cascade across dependent services. A quick review of <a href="https://en.wikipedia.org/wiki/Fallacies_of_distributed_computing">distributed computing fallacies</a> is often helpful.</p>
+
+      <h2>How do you know when to write a functional specification?</h2>
+      <p>First make sure the service solves a real problem that is well-aligned with business goals. Determining that is out of scope of this post, but is critically important so don’t let it slide. I’m assuming you’ve got that part figured out but take the time to make sure before continuing. Committing even to the specification of work that needn’t be done is expensive and difficult to unwind.</p>
+
+      <p>Once the business need has been verified, a functional specification should be written for any significant software undertaking. But in some cases it can be challenging to move forward. We often confuse the pervasive design goals of a product as something that should be directly translated into discrete engineering tasks. If the proposed work involves changes to multiple subsystems, consider writing a functional spec for each or updating an existing one. If you find the work difficult to reason about, write down your goals and get an understanding of how far-reaching the changes are. From there, you will have a better understanding of where to focus your energy when it comes time to specify any work that falls out. This may need to be repeated a number of times before it is clear what needs to be built.</p>
+
+      <h2>How to know when to stop writing the spec and start implementing the spec</h2>
+      <p>As soon as you and your colleagues are comfortable with the specification then fire away. By this point a number of eyes have seen the proposed work and there is a good chance your colleagues have helped you avoid some landmines you might not have foreseen. Be sure to budget time for getting feedback and try not to rush this process. The time investment will vary heavily depending on many factors such as team size and criticality of work.</p>
+
+      <p>Finally, it is tempting to skip many of these suggestions if you are working in a small team or trying to ship something quickly. Adaptations are a good idea in many cases as there is no single, correct way to plan an engineering project. But sincere follow through on functional specifications is a good way to slow the buildup of technical and product debt. This is a major problem which tends to plague teams that are moving fast—for example a startup in their first year. It may seem counter-intuitive, but functional specifications can actually help you go faster.</p>
+
+      <p class="credits"><em>Thanks to <a href="https://twitter.com/cscotta">Scott Andreas</a>, <a href="https://twitter.com/jmhodges">Jeff Hodges</a>, <a href="https://twitter.com/jdmaturen">JD Maturen</a>, <a href="https://twitter.com/jrecursive">John Muellerleile</a>, and <a href="https://twitter.com/tnm">Ted Nyman</a> for their thoughtful review of this post.</em></p>
+    </article>
+  </main>
+  <footer><a href="/writing/">← All writing</a></footer>
+</body>
+</html>

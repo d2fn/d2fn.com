@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dosing Tools</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <nav class="app-nav" aria-label="Primary">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <div class="brand-text">
+          <h1>Dosing Tools</h1>
+          <p class="subtitle">Half-life modeling &amp; vial math</p>
+        </div>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="Tools">
+        <button
+          type="button"
+          class="tab active"
+          role="tab"
+          id="tab-btn-halflife"
+          aria-selected="true"
+          aria-controls="panel-halflife"
+          data-tab="halflife"
+        >
+          Half-life
+        </button>
+        <button
+          type="button"
+          class="tab"
+          role="tab"
+          id="tab-btn-vial"
+          aria-selected="false"
+          aria-controls="panel-vial"
+          data-tab="vial"
+          tabindex="-1"
+        >
+          Vial calculator
+        </button>
+      </div>
+    </nav>
+
+    <!-- —— Half-life simulator —— -->
+    <div
+      id="panel-halflife"
+      class="tab-panel active"
+      role="tabpanel"
+      aria-labelledby="tab-btn-halflife"
+    >
+      <header class="topbar">
+        <form id="params-form" class="params params-full" novalidate>
+          <label class="field">
+            <span class="label">Dose</span>
+            <div class="input-row">
+              <input type="number" id="dose" name="dose" min="0.001" step="any" value="10" required />
+              <span class="unit">mg</span>
+            </div>
+          </label>
+
+          <label class="field">
+            <span class="label">Frequency</span>
+            <div class="input-row">
+              <input type="number" id="frequency" name="frequency" min="0.001" step="any" value="1" required />
+              <span class="unit">days</span>
+            </div>
+          </label>
+
+          <label class="field">
+            <span class="label">Half-life</span>
+            <div class="input-row">
+              <input type="number" id="halfLife" name="halfLife" min="0.001" step="any" value="2" required />
+              <span class="unit">days</span>
+            </div>
+          </label>
+
+          <label class="field">
+            <span class="label">Time to peak</span>
+            <div class="input-row">
+              <input type="number" id="peakHours" name="peakHours" min="0" step="any" value="0" required />
+              <span class="unit">hours</span>
+            </div>
+          </label>
+
+          <div class="actions">
+            <button type="button" id="save-preset-btn" class="btn primary">Save as preset</button>
+            <button type="button" id="reset-btn" class="btn ghost">Reset</button>
+          </div>
+        </form>
+      </header>
+
+      <section class="meta-row" aria-label="Presets and summary">
+        <div class="presets-panel panel">
+          <div class="presets-header">
+            <h2>Layers</h2>
+            <p class="meta-hint">Toggle saved scenarios on the chart to compare.</p>
+          </div>
+          <div id="layers" class="layers" role="group" aria-label="Chart layers"></div>
+        </div>
+
+        <div id="insights" class="insights panel" aria-live="polite"></div>
+      </section>
+
+      <section class="chart-panel panel" aria-labelledby="chart-heading">
+        <div class="chart-header">
+          <div>
+            <h2 id="chart-heading">Plasma levels over time</h2>
+            <p class="chart-note">Dosed across the full timeline · first-order absorption to peak (Tmax) · first-order elimination</p>
+          </div>
+          <label class="field timeline-control">
+            <span class="label">Timeline</span>
+            <div class="input-row">
+              <input type="number" id="weeks" name="weeks" min="0.1" max="520" step="any" value="4" required />
+              <span class="unit">weeks</span>
+            </div>
+          </label>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="chart" role="img" aria-label="Chart of medication amount remaining over time"></canvas>
+        </div>
+        <p id="legend-note" class="legend-note"></p>
+      </section>
+    </div>
+
+    <!-- —— Vial dosing calculator —— -->
+    <div
+      id="panel-vial"
+      class="tab-panel"
+      role="tabpanel"
+      aria-labelledby="tab-btn-vial"
+      hidden
+    >
+      <header class="topbar">
+        <form id="vial-form" class="params params-full" novalidate>
+          <label class="field">
+            <span class="label">Vial contents</span>
+            <div class="input-row">
+              <input type="number" id="vial-mg" name="vialMg" min="0.001" step="any" value="10" required />
+              <span class="unit">mg</span>
+            </div>
+          </label>
+
+          <label class="field">
+            <span class="label">Vial fluid volume</span>
+            <div class="input-row">
+              <input type="number" id="vial-ml" name="vialMl" min="0.001" step="any" value="2" required />
+              <span class="unit">mL</span>
+            </div>
+          </label>
+
+          <label class="field">
+            <span class="label">Target dose</span>
+            <div class="input-row">
+              <input type="number" id="vial-target" name="vialTarget" min="0" step="any" value="" placeholder="optional" />
+              <span class="unit">mg</span>
+            </div>
+          </label>
+
+          <div class="actions">
+            <button type="button" id="vial-reset-btn" class="btn ghost">Reset</button>
+          </div>
+        </form>
+      </header>
+
+      <section class="vial-layout">
+        <div class="panel vial-summary" id="vial-summary" aria-live="polite"></div>
+
+        <div class="panel vial-table-panel">
+          <div class="vial-table-header">
+            <h2>Dose yield by draw volume</h2>
+            <p class="meta-hint">0.05&nbsp;mL steps up to 1.0&nbsp;mL · 1 unit = 0.01&nbsp;mL</p>
+          </div>
+          <div class="table-wrap">
+            <table class="dose-table" id="vial-table">
+              <thead>
+                <tr>
+                  <th scope="col">Draw volume</th>
+                  <th scope="col">Units</th>
+                  <th scope="col">Dose</th>
+                  <th scope="col">Doses / vial</th>
+                  <th scope="col">% of vial</th>
+                </tr>
+              </thead>
+              <tbody id="vial-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <footer class="footer">
+      <p>
+        Educational tools only — not medical advice. Real pharmacokinetics and reconstitution
+        practice depend on the product, technique, and clinical context.
+      </p>
+    </footer>
+  </div>
+
+  <!-- Save preset dialog -->
+  <div id="preset-dialog" class="dialog-backdrop" hidden>
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
+      <h3 id="dialog-title">Save as preset</h3>
+      <p class="dialog-copy">Name this scenario so you can toggle it on the chart later.</p>
+      <label class="field dialog-field">
+        <span class="label">Preset name</span>
+        <div class="input-row">
+          <input type="text" id="preset-name" maxlength="48" placeholder="e.g. Daily TRT" autocomplete="off" />
+        </div>
+      </label>
+      <div class="dialog-actions">
+        <button type="button" id="dialog-cancel" class="btn ghost">Cancel</button>
+        <button type="button" id="dialog-save" class="btn primary">Save preset</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

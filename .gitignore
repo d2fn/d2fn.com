@@ -1,5 +1,17 @@
-*.swp
-*/*.swp
-*/*/*.swp
+# Dependencies and build artifacts
+node_modules/
+dist/
 _site/
+.vite/
+.vite-temp/
+/result
+/result-*
 
+# Local design exports, review PDFs, and scratch files
+/output/
+/tmp/
+
+# Editor, OS, and npm files
+*.swp
+.DS_Store
+npm-debug.log*

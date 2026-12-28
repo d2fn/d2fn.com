@@ -1,0 +1,60 @@
+* { box-sizing: border-box }
+body { margin: auto; width: min(91%, 1550px); color: #262520; font: 20px/1.3 Baskerville, Georgia, serif }
+footer, .bar, .controls { display: flex; justify-content: space-between; align-items: center }
+header, footer { padding: 1.4em 0 }
+header > a { float: left }
+summary { width: fit-content; margin-left: auto; cursor: pointer }
+nav { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12em), 1fr)); gap: .6em 1em; margin-top: 1.5em; font-size: 18px }
+a, button { color: inherit; text-decoration: none }
+a:hover, button:hover { color: #2348a1; text-decoration: underline; text-underline-offset: .22em }
+a:focus-visible, button:focus-visible { outline: 2px solid #2348a1; outline-offset: 4px }
+h1, h2, figure { margin: 0; font-weight: normal }
+.billboard {
+  position: relative;
+  display: grid;
+  align-items: center;
+  height: clamp(340px, 39vw, 660px);
+  margin-bottom: clamp(40px, 5vw, 80px);
+  background: #d9f2ee;
+  color: #103f88;
+}
+h1 { margin-left: 5%; font: clamp(64px, 10.5vw, 178px)/1 'Times New Roman', serif; letter-spacing: -.055em }
+h1 i { display: block; margin: .6em 0 0 .2em; font: italic clamp(20px, 2vw, 34px) Baskerville, Georgia, serif; letter-spacing: normal }
+.billboard a { position: absolute; inset: 0; cursor: zoom-in }
+.billboard img { display: block; width: 58%; height: 100%; margin-left: auto; object-fit: cover }
+.billboard span { position: absolute; left: 5.4%; bottom: 6%; font-size: 16px }
+.billboard a:hover span { text-decoration: underline; text-underline-offset: .22em }
+section, footer { border-top: 1px solid #c8c7c1 }
+section { margin-bottom: clamp(54px, 7vw, 110px); scroll-margin-top: 1em }
+h2 { display: flex; justify-content: space-between; align-items: baseline; gap: 1em; margin: .65em 0 1em; font-size: 26px }
+h2 time { color: #6d6a62; font-size: 18px }
+.works > * { min-width: 0 }
+.works { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(28px, 4vw, 64px) 2vw }
+figure img, figure video { display: block; width: 100%; height: auto; aspect-ratio: 16/10; object-fit: contain }
+figcaption { margin-top: .45em; font-size: 18px }
+figcaption i { color: #6d6a62; font-size: .9em; margin-left: .15em }
+body:has(dialog[open]) { overflow: hidden }
+dialog { border: 0; margin: 0; padding: 0; max-width: none; max-height: none; width: 100%; color: inherit }
+dialog::backdrop { background: white }
+.viewer { display: grid; height: 100dvh; grid-template-rows: auto minmax(0,1fr) auto; padding: 0 3vw }
+#art, .viewer video { width: 100%; height: 100%; object-fit: contain }
+figure video { aspect-ratio: 16/9; margin-block: 3.125% }
+button { font: inherit; border: 0; background: transparent; padding: .6em 0; cursor: pointer; min-width: 44px; min-height: 44px }
+.controls { justify-content: center; gap: 1em }
+.controls button { font: 26px/1 'Times New Roman', serif }
+#position { font-variant-numeric: tabular-nums; text-align: center; min-width: 4em; font-size: 17px }
+@media(max-width: 980px) { .works { grid-template-columns: repeat(2, 1fr); column-gap: 4vw } }
+@media(max-width: 600px) {
+  body { font-size: 17px }
+  .works { grid-template-columns: 1fr }
+  .billboard { height: auto; padding: 7% 0 13% }
+  .billboard a { position: static }
+  .billboard img { width: 100%; height: 63vw; margin-top: 7% }
+  .billboard span { bottom: 3%; font-size: 15px }
+  h1 { font-size: 19vw }
+  h1 i { font-size: 18px; margin-top: .3em }
+  nav { gap: .8em }
+  figure img { aspect-ratio: auto }
+  figure video { margin: 0 }
+  .viewer { padding: 0 12px }
+}

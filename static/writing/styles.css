@@ -1,0 +1,24 @@
+body {
+  max-width: 34em;
+  margin: 0 auto;
+  padding: clamp(1.25rem, 5vw, 4rem) 6vw;
+  background: #fcfbf8;
+  color: #23221e;
+  font: clamp(1.125rem, 1rem + .4vw, 1.3125rem)/1.55 Baskerville, 'Iowan Old Style', Georgia, serif;
+}
+a { color: #794029; text-underline-offset: .16em; }
+a:hover { color: #321809; }
+nav, time, footer {
+  font: .875rem/1.5 system-ui, sans-serif;
+  color: #635f56;
+}
+nav, footer { display: flex; justify-content: space-between; }
+nav { border-bottom: 1px solid #cdc8bf; padding-bottom: 1rem; margin-bottom: 3rem; }
+footer { border-top: 1px solid #cdc8bf; padding-top: 1rem; margin-top: 3rem; }
+h1, h2, h3 { line-height: 1.15; text-wrap: balance; }
+h1 { font-size: clamp(2.1rem, 6vw, 3.25rem); margin: .3em 0 .35em; letter-spacing: -.025em; }
+h2 { font-size: 1.45em; margin: 1.8em 0 .6em; }
+h3 { font-size: 1.08em; margin: 1.5em 0 .35em; }
+p { margin: 0 0 1em; }
+blockquote { margin: 1.25em 0; border-left: 3px solid #a05a39; padding-left: 1em; }
+.credits { font-size: .9em; margin-top: 2em; }
