@@ -1443,7 +1443,14 @@ function norm24(hours) {
 }
 
 const SKY_KEY = "astrocal-sky";
-const sky = loadSky();
+const autoLocation = new AbortController();
+const savedSky = loadSky();
+const sky = savedSky ?? {
+  name: "Van Buren, MO",
+  lat: 37.00361,
+  lon: -91.01528,
+  timeZone: "America/Chicago",
+};
 poster = new URLSearchParams(location.search).has("poster");
 if (poster) {
   document.documentElement.classList.add("poster");
@@ -1459,6 +1466,7 @@ paintYear(year);
 if (!poster) {
   show(today);
   document.getElementById("print").addEventListener("click", () => {
+    autoLocation.abort();
     const button = document.getElementById("print");
     const format = document.getElementById("print-format").value;
     const tab = window.open("about:blank", "_blank");
@@ -1779,27 +1787,21 @@ function concatBytes(chunks) {
 }
 
 function loadSky() {
-  const fallback = {
-    name: "Van Buren, MO",
-    lat: 37.00361,
-    lon: -91.01528,
-    timeZone: "America/Chicago",
-  };
   try {
     const saved = JSON.parse(localStorage.getItem(SKY_KEY) || "null");
-    if (!saved || typeof saved !== "object") return fallback;
+    if (!saved || typeof saved !== "object") return null;
     const lat = Number(saved.lat);
     const lon = Number(saved.lon);
-    if (!Number.isFinite(lat) || lat < -90 || lat > 90) return fallback;
-    if (!Number.isFinite(lon) || lon < -180 || lon > 180) return fallback;
+    if (!Number.isFinite(lat) || lat < -90 || lat > 90) return null;
+    if (!Number.isFinite(lon) || lon < -180 || lon > 180) return null;
     const timeZone = usableZone(saved.timeZone);
-    if (!timeZone) return fallback;
+    if (!timeZone) return null;
     const name = typeof saved.name === "string" && saved.name.trim()
       ? saved.name.trim().slice(0, 80)
       : formatCoords(lat, lon);
     return { name, lat, lon, timeZone };
   } catch {
-    return fallback;
+    return null;
   }
 }
 
@@ -2032,6 +2034,8 @@ function bindPlaceDialog() {
 }
 
 function openPlaceDialog() {
+  // A late automatic result must never replace a manual choice.
+  autoLocation.abort();
   closePopover(false);
   placeError.textContent = "";
   writeCoords(sky.lat, sky.lon);
@@ -2238,33 +2242,76 @@ function commitPlace(event) {
   });
 }
 
-function useDeviceLocation() {
-  placeError.textContent = "";
-  if (!navigator.geolocation) {
-    placeError.textContent = "This browser can’t share a device location. Click the map instead.";
-    return;
+function deviceCoordinates() {
+  if (!navigator.geolocation) return Promise.reject(new Error("Geolocation unavailable"));
+  return new Promise((resolve, reject) => {
+    navigator.geolocation.getCurrentPosition(({ coords }) => resolve(coords), reject, {
+      enableHighAccuracy: false, timeout: 8000, maximumAge: 60000,
+    });
+  });
+}
+
+async function detectSky() {
+  const { signal } = autoLocation;
+  let coords = await deviceCoordinates().catch(() => null);
+  if (signal.aborted) return;
+  const approximate = !coords;
+  if (approximate) {
+    // Omitting coordinates asks the provider to estimate the city from the IP.
+    const timeout = setTimeout(() => autoLocation.abort(), 4000);
+    try {
+      coords = await fetchJson("https://api.bigdatacloud.net/data/reverse-geocode-client?localityLanguage=en", signal);
+    } catch {
+      return; // The initial calendar remains usable without either service.
+    } finally {
+      clearTimeout(timeout);
+    }
   }
+  if (signal.aborted || !coords) return;
+  const { latitude, longitude } = coords;
+  if (!Number.isFinite(latitude) || Math.abs(latitude) > 90 ||
+      !Number.isFinite(longitude) || Math.abs(longitude) > 180) return;
+  const lat = roundCoord(latitude);
+  const lon = roundCoord(longitude);
+  const timeZone = usableZone(tzLookup(lat, lon));
+  if (!timeZone) return;
+  const name = approximate ? (shortPlace(coords) || formatCoords(lat, lon)) + " (approx.)" : formatCoords(lat, lon);
+  Object.assign(sky, { lat, lon, timeZone, name });
+  applySkyChange();
+}
+
+async function useDeviceLocation() {
+  placeError.textContent = "";
   placeLocate.disabled = true;
   const label = placeLocate.textContent;
   placeLocate.textContent = "Locating";
-  navigator.geolocation.getCurrentPosition((position) => {
-    placeLocate.disabled = false;
-    placeLocate.textContent = label;
-    const lat = position.coords.latitude;
-    const lon = position.coords.longitude;
+  try {
+    const coords = await deviceCoordinates();
+    if (!placeDialog.open || saving) return;
+    const lat = coords.latitude;
+    const lon = coords.longitude;
     if (map && marker) {
       marker.setLatLng([lat, lon]);
       map.setView([lat, lon], Math.max(map.getZoom(), 11));
     }
     adoptPoint(lat, lon, true);
-  }, () => {
+  } catch {
+    placeError.textContent = "Couldn’t read this device’s location. Click the map instead.";
+  } finally {
     placeLocate.disabled = false;
     placeLocate.textContent = label;
-    placeError.textContent = "Couldn’t read this device’s location. Click the map instead.";
-  }, { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 });
+  }
 }
 
 if (!poster) {
   bindPlaceDialog();
   bindYearDialog();
+}
+if (!savedSky) {
+  if (!poster) {
+    whereEl.textContent = "Finding your location…";
+    whereEl.setAttribute("aria-label", "Finding your location. Click to choose a place.");
+    autoLocation.signal.addEventListener("abort", paintWhere, { once: true });
+  }
+  detectSky().finally(paintWhere);
 }

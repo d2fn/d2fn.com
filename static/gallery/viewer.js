@@ -1,6 +1,6 @@
 const works = [...document.querySelectorAll('.works a')]
 const dialog = document.querySelector('dialog')
-const art = document.querySelector('#art')
+let art = document.querySelector('#art')
 const video = dialog.querySelector('video')
 let current
 
@@ -41,8 +41,26 @@ function show(index) {
     video.play().catch(() => {}) // Controls remain available if autoplay is blocked.
     return
   }
-  art.alt = link.querySelector('img').alt
-  art.src = link.href
+
+  // Start each selection with its own thumbnail. A late load can only
+  // replace that thumbnail, never a newer selection.
+  const thumbnail = link.querySelector('img')
+  const preview = new Image()
+  preview.id = 'art'
+  preview.alt = thumbnail.alt
+  preview.src = thumbnail.src
+  art.replaceWith(preview)
+  art = preview
+
+  const full = new Image()
+  full.id = 'art'
+  full.alt = thumbnail.alt
+  full.src = link.href
+  full.decode().then(() => {
+    if (art !== preview) return
+    preview.replaceWith(full)
+    art = full
+  }).catch(() => {}) // Keep the preview if the full image is unavailable.
 }
 
 function syncViewer() {
