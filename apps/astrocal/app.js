@@ -1,3 +1,5 @@
+import tzLookup from "@photostructure/tz-lookup";
+
 // Meteor peaks keep the 2026 UTC clock and radiant, then shift onto the chosen year.
 // Each eclipse stays on the year of its path.
 const METEORS = [
@@ -2040,7 +2042,7 @@ function openPlaceDialog() {
   Promise.all([import("leaflet"), import("leaflet/dist/leaflet.css")]).then(([L]) => {
     if (!placeDialog.open) return;
     placeMap.hidden = false;
-    placeNote.hidden = true;
+    if (!map) placeNote.hidden = true;
     ensureMap(L);
     requestAnimationFrame(() => {
       map.invalidateSize();
@@ -2060,12 +2062,10 @@ function ensureMap(L) {
     attributionControl: true,
     worldCopyJump: true,
     minZoom: 2,
+    maxZoom: 19,
   });
   map.setView([sky.lat, sky.lon], mapZoom);
-  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-    maxZoom: 19,
-  }).addTo(map);
+  addBaseMap(L);
   marker = L.marker([sky.lat, sky.lon], {
     draggable: true,
     autoPan: true,
@@ -2084,12 +2084,42 @@ function ensureMap(L) {
   });
 }
 
+function addBaseMap(L) {
+  const tiles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+  });
+  let timer;
+  let loaded = 0;
+  async function showOutlines() {
+    const { outlineMap } = await import("./outline-map.js");
+    if (loaded || !map.hasLayer(tiles)) return;
+    outlineMap(L).addTo(map);
+    tiles.remove();
+    placeNote.textContent = "Showing borders only. Reload to retry the detailed map.";
+    placeNote.hidden = false;
+    map.invalidateSize();
+  }
+  function checkTiles() {
+    clearTimeout(timer);
+    if (!loaded) showOutlines().catch(() => { placeNote.hidden = false; });
+  }
+  tiles.on("loading", () => {
+    clearTimeout(timer);
+    loaded = 0;
+    timer = setTimeout(checkTiles, 4500);
+  });
+  tiles.on("tileload", () => { loaded += 1; });
+  tiles.on("load", checkTiles);
+  tiles.addTo(map);
+}
+
 function writeCoords(lat, lon) {
   placeLat.value = formatDeg(lat);
   placeLon.value = formatDeg(lon);
 }
 
 function readInputs() {
+  if (!placeLat.value.trim() || !placeLon.value.trim()) return null;
   const lat = Number(String(placeLat.value).trim());
   const lon = Number(String(placeLon.value).trim());
   if (!Number.isFinite(lat) || lat < -90 || lat > 90) return null;
@@ -2119,12 +2149,14 @@ function onCoordCommit() {
 }
 
 function scheduleResolve(lat, lon) {
+  clearTimeout(resolveTimer);
+  placeError.textContent = "";
+  if (saving) return;
   if (resolved && samePoint(resolved, { lat, lon }) && resolved.timeZone) {
     placeLabel.textContent = resolved.name;
-    placeZone.textContent = resolved.timeZone;
+    placeZone.textContent = resolved.zoneLabel || resolved.timeZone;
     return;
   }
-  clearTimeout(resolveTimer);
   resolveTimer = setTimeout(() => {
     resolvePlace(lat, lon);
   }, 350);
@@ -2134,6 +2166,7 @@ function resolvePlace(lat, lon) {
   const seq = ++placeSeq;
   if (placeAbort) placeAbort.abort();
   const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 4000);
   placeAbort = controller;
   placeLabel.textContent = "Looking up…";
   placeZone.textContent = "";
@@ -2144,15 +2177,18 @@ function resolvePlace(lat, lon) {
     fetchJson(zoneUrl, controller.signal),
     fetchJson(nameUrl, controller.signal),
   ]).then(([zoneResult, nameResult]) => {
+    clearTimeout(timeout);
     if (seq !== placeSeq) return null;
-    const timeZone = zoneResult.status === "fulfilled" ? usableZone(zoneResult.value.timeZone) : "";
+    const onlineZone = zoneResult.status === "fulfilled" ? usableZone(zoneResult.value?.timeZone) : "";
+    const timeZone = onlineZone || usableZone(tzLookup(lat, lon));
     const named = nameResult.status === "fulfilled" ? shortPlace(nameResult.value) : "";
     const name = (named || formatCoords(lat, lon)).slice(0, 80);
-    resolved = { lat, lon, name, timeZone };
+    const zoneLabel = onlineZone || (timeZone && timeZone + " (estimated)");
+    resolved = { lat, lon, name, timeZone, zoneLabel };
     const current = readInputs();
     if (current && samePoint(current, resolved)) {
       placeLabel.textContent = name;
-      placeZone.textContent = timeZone;
+      placeZone.textContent = zoneLabel;
     }
     return resolved;
   });

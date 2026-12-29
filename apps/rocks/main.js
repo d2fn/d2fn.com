@@ -174,7 +174,7 @@ class Env {
 			0.1, // near clipping plane
 			100, // far clipping plane
 		);
-		this.camera.position.z = 20;
+		this.camera.position.z = 10;
 
 		this.renderer = new T.WebGLRenderer({
 			canvas: document.querySelector("canvas"),
@@ -223,7 +223,7 @@ class Env {
 
 		this.backdropMesh = new T.Mesh(this.backdropGeometry, this.backdropMaterial);
 		this.backdropMesh.receiveShadow = true;
-		//this.scene.add(this.backdropMesh);
+		this.scene.add(this.backdropMesh);
 
 		this.terrainMaterial = new T.MeshStandardMaterial({
 			color: 0xe6c40a,
@@ -245,7 +245,7 @@ class Env {
 		let noiseTheta = 0;
 		this.rockGroups = [];
 
-		const gridSize = 10;  // 10x10
+		const gridSize = 6;  // 10x10
 
 		this.rocks = [];
 
@@ -258,7 +258,7 @@ class Env {
 					const offsetX = 10*Math.cos(noiseTheta);
 					const offsetY = 10*Math.sin(noiseTheta);
 					const generator = new FractalBrownianMotionGenerator(this.noise, 0.75, freqMultiplier, ampDecay);
-					const rockSurfaceMap = new RockSurfaceMap(0.15, .55, noiseRadius, generator);
+					const rockSurfaceMap = new RockSurfaceMap(0.01, .65, noiseRadius, generator);
 					const rock = new Rock(rockSurfaceMap, offsetX, offsetY, 0);
 					const rockGeometry = rock.geometry;
 					const rockMaterial = new T.MeshStandardMaterial({
@@ -274,7 +274,7 @@ class Env {
 					rockMesh.position.set(x, y, 0);
 					rockMesh.castShadow = true;
 					this.rockGroups[this.rockGroupIndex].add(rockMesh);
-					noiseRadius *= 1.2;
+					noiseRadius *= 1.3;
 				}
 				noiseRadius = 0.1;
 				freqMultiplier += 0.6;
@@ -290,6 +290,8 @@ class Env {
 		this.light.castShadow = true; 
 		this.scene.add(this.light);
 
+		/*
+
 		this.rlight = new T.DirectionalLight(0xff0000, 20);
 		this.rlight.position.set(-5, 5, 4);
 		this.rlight.castShadow = true; 
@@ -304,6 +306,7 @@ class Env {
 		this.blight.position.set(0, -5, 4);
 		this.blight.castShadow = true; 
 		this.scene.add(this.blight);
+		*/
 
 		const shadow = this.light.shadow;
 

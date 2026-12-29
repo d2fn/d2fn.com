@@ -1053,7 +1053,7 @@ html.poster .corner,
 
 .place-coords {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.65rem;
   margin-top: 0.75rem;
 }
@@ -1140,18 +1140,19 @@ html.poster .corner,
 }
 
 @media (max-width: 560px) {
-  .place-coords {
-    grid-template-columns: 1fr;
+  .place-map {
+    height: clamp(10rem, calc(100dvh - 25rem), 20rem);
   }
 
   .place-actions {
-    flex-direction: column;
-    align-items: stretch;
+    flex-wrap: wrap;
   }
 
   .place-actions .print {
-    align-self: stretch;
-    text-align: center;
+    flex: 1 0 auto;
+    min-height: 2.5rem;
+    padding-inline: .45rem;
+    letter-spacing: .08em;
   }
 }
 
