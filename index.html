@@ -52,6 +52,35 @@
             line-height: 1.5;
         }
 
+        .intro {
+            margin: 1.5em 0 1.75em;
+            line-height: 1.4;
+        }
+
+        .intro p {
+            margin: 0 0 .5em;
+            font-size: 17px;
+            line-height: inherit;
+            text-wrap: pretty;
+        }
+
+        .intro .lead {
+            font-size: 22px;
+            line-height: 1.2;
+            text-wrap: balance;
+        }
+
+        .intro dl {
+            display: grid;
+            grid-template-columns: max-content 1fr;
+            gap: .65em 1.25em;
+            margin: 1.1em 0 0;
+        }
+
+        .intro dt { font-weight: bold; }
+        .intro dd { margin: 0; text-wrap: pretty; }
+        .intro .previous { margin-top: .75em; font-size: 15px; color: #555; }
+
         .projects {
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -83,6 +112,8 @@
 
         @media (max-width: 660px) {
             body { margin: 0; padding: 12px; }
+            .intro dl { display: block; }
+            .intro dt { margin-top: .75em; }
             .card { min-width: 0; padding: 24px 18px; }
             .projects { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         }
@@ -94,14 +125,28 @@
         <header>
             <div>
                 <h1>Dietrich Featherston</h1>
-                Current River / Bay Area<br>
-                Engineering at Netflix<br>
-                Ex Apple, GitHub, Boundary, ISS
+                Current River / Bay Area
             </div>
             <nav>
                 [ <a href="/gallery/">Gallery</a> | <a href="https://vimeo.com/d2fn">Vimeo</a> | <a href="https://github.com/d2fn">Code</a> | <a href="https://x.com/d2fn">X</a> | <a href="https://monkeytype.com/profile/d2fn">Monkeytype</a> ]
             </nav>
         </header>
+
+        <section class="intro" aria-label="About me">
+            <p class="lead">I find structure in complex systems and make it visible.</p>
+            <p>I design distributed systems that engineers can reason about. I build simulations and visuals that show how decisions play out.</p>
+            <dl>
+                <dt>Netflix</dt>
+                <dd>I help members find what to watch next by personalizing the discovery experience around our catalog metadata.</dd>
+
+                <dt>Apple</dt>
+                <dd>I simulated customer behavior to guide the design of the Apple Car. I patented routing algorithms that became the standard for collection of autonomy ainnd basemap data.</dd>
+
+                <dt>GitHub</dt>
+                <dd>I helped found the data science team. Our research into how developers used GitHub shaped product strategy.</dd>
+            </dl>
+            <p class="previous">Previously at Boundary and ISS.</p>
+        </section>
 
         <section>
             <h2 style="font-size: 1em">Creative Work</h2>
@@ -139,7 +184,7 @@
                         <img class="film-thumbnail" src="/images/projects/lil-the-dancer.webp" width="720" height="405" alt="">
                         Lil the Dancer (2020)
                     </a>
-                    <div class="project-description">My 1st-place submission to Art in the Redwoods, Gualala, CA 2020</div>
+										<div class="project-description">My 1st-place submission to the <a href="https://gualalaarts.org/wp-content/uploads/2020/08/AUG-2020-Sketches-M2a-2.pdf">59th Annual Art in the Redwoods</a>, Gualala, CA 2020</div>
                 </li>
                 <li>
                     <a href="/apps/sortingmachine/">

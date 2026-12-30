@@ -1,4 +1,23 @@
-const works = [...document.querySelectorAll('.works a')]
+const filmsOnly = new URLSearchParams(location.search).get('view') === 'films'
+const filters = document.querySelector('.filters')
+filters.querySelector(filmsOnly ? 'a:last-child' : 'a:first-child').setAttribute('aria-current', 'page')
+filters.hidden = false
+
+if (filmsOnly) {
+  document.body.classList.add('films-only')
+  for (const link of document.querySelectorAll('header nav a')) {
+    const series = document.querySelector(link.hash)
+    if (!series.querySelector('video')) {
+      series.hidden = true
+      link.hidden = true
+    }
+  }
+}
+
+const billboard = document.querySelector('.billboard a')
+const allWorks = [...document.querySelectorAll('.works a')]
+const gridWorks = filmsOnly ? [...document.querySelectorAll('.works figcaption a')] : allWorks
+let works = gridWorks
 const dialog = document.querySelector('dialog')
 let art = document.querySelector('#art')
 const video = dialog.querySelector('video')
@@ -64,6 +83,7 @@ function show(index) {
 }
 
 function syncViewer() {
+  works = history.state?.fromBillboard ? allWorks : gridWorks
   const index = history.state?.artwork
   if (Number.isInteger(index) && works[index]) {
     pauseFilms()
@@ -81,23 +101,24 @@ function syncViewer() {
 // Keep one history entry for the entire viewing session.
 function browse(delta) {
   show(current + delta)
-  history.replaceState({ artwork: current }, '')
+  history.replaceState({ ...history.state, artwork: current }, '')
 }
 
 window.addEventListener('popstate', syncViewer)
 syncViewer()
 
-document.querySelectorAll('.works a, .billboard a').forEach(link => {
+for (const link of [...gridWorks, billboard]) {
   link.addEventListener('click', event => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-    const index = works.findIndex(work => work.href === link.href)
+    const fromBillboard = link === billboard
+    const index = fromBillboard ? allWorks.findIndex(work => work.href === link.href) : gridWorks.indexOf(link)
     if (index === -1) return
     event.preventDefault()
     history.replaceState({ ...history.state, galleryY: window.scrollY }, '')
-    history.pushState({ artwork: index }, '')
+    history.pushState({ artwork: index, fromBillboard }, '')
     syncViewer()
   })
-})
+}
 dialog.addEventListener('keydown', event => {
   if (event.target === video) return
   if (event.key === 'ArrowLeft') browse(-1)
