@@ -28,7 +28,18 @@
             border-radius: 10px;
         }
 
-        /* Add class and fixed font styling */
+        .card header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            gap: 12px 20px;
+        }
+
+        .card nav {
+            margin-left: auto;
+            text-align: right;
+        }
+
         .card h1 {
             margin: 0;
             font-size: 24px;
@@ -66,6 +77,10 @@
             line-height: 1.25;
         }
 
+        .projects .film-thumbnail {
+            object-fit: cover;
+        }
+
         @media (max-width: 660px) {
             body { margin: 0; padding: 12px; }
             .card { min-width: 0; padding: 24px 18px; }
@@ -76,15 +91,20 @@
 <body>
 
     <div class="card">
-        <h1>Dietrich Featherston</h1>
-        Current River / Bay Area<br>
-				Engineering at Netflix<br> Ex Apple, GitHub, Boundary, ISS<br>
-        <br>
-
-        [ <a href="/gallery/">Gallery</a> | <a href="https://vimeo.com/d2fn">Vimeo</a> | <a href="https://github.com/d2fn">Code</a> | <a href="https://x.com/d2fn">X</a> | <a href="https://monkeytype.com/profile/d2fn">Monkeytype</a> ]<br>
+        <header>
+            <div>
+                <h1>Dietrich Featherston</h1>
+                Current River / Bay Area<br>
+                Engineering at Netflix<br>
+                Ex Apple, GitHub, Boundary, ISS
+            </div>
+            <nav>
+                [ <a href="/gallery/">Gallery</a> | <a href="https://vimeo.com/d2fn">Vimeo</a> | <a href="https://github.com/d2fn">Code</a> | <a href="https://x.com/d2fn">X</a> | <a href="https://monkeytype.com/profile/d2fn">Monkeytype</a> ]
+            </nav>
+        </header>
 
         <section>
-            <h2 style="font-size: 1em">Projects</h2>
+            <h2 style="font-size: 1em">Creative Work</h2>
             <ul class="projects">
                 <li>
                     <a href="/gallery/">
@@ -113,6 +133,13 @@
                         Astrocal (2026)
                     </a>
                     <div class="project-description">Moon and solar cycles in context</div>
+                </li>
+                <li>
+                    <a href="https://www.youtube.com/watch?v=rIZyX9sZHOk" target="_blank" rel="noopener noreferrer">
+                        <img class="film-thumbnail" src="/images/projects/lil-the-dancer.webp" width="720" height="405" alt="">
+                        Lil the Dancer (2020)
+                    </a>
+                    <div class="project-description">My 1st-place submission to Art in the Redwoods, Gualala, CA 2020</div>
                 </li>
                 <li>
                     <a href="/apps/sortingmachine/">
