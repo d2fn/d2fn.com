@@ -40,6 +40,37 @@
             font-size: 16px;
             line-height: 1.5;
         }
+
+        .projects {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px 14px;
+            padding: 0;
+            list-style: none;
+        }
+
+        .projects img {
+            aspect-ratio: 3 / 2;
+            object-fit: contain;
+            display: block;
+            box-sizing: border-box;
+            width: 100%;
+            height: auto;
+            border: 1px solid #ddd;
+            margin-bottom: 5px;
+        }
+
+        .project-description {
+            margin-top: 2px;
+            font-size: 0.94em;
+            line-height: 1.25;
+        }
+
+        @media (max-width: 660px) {
+            body { margin: 0; padding: 12px; }
+            .card { min-width: 0; padding: 24px 18px; }
+            .projects { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
     </style>
 </head>
 <body>
@@ -54,32 +85,67 @@
 
         <section>
             <h2 style="font-size: 1em">Projects</h2>
-            <ul>
-                <li><a href="/gallery/">Selected Artwork (2013-2026)</a> — Generative artwork using Go, Java, &amp; Javascript</li>
-                <li><a href="https://stormvcs.ai">Storm VCS (2026)</a> — Agent-first version control with passive replication to all clones</li>
-                <li><a href="/apps/rocks/">Rocks (2026)</a> — Stone surfaces from fractal noise</li>
-                <li><a href="/apps/astrocal/">Astrocal (2026)</a> — Moon and solar cycles in context</li>
-								<li><a href="/apps/sortingmachine/">Sorting Machine (2012)</a> — Quicksort and bubble sort in motion</li>
-                <li><a href="/apps/fossilrecord/">Fossil Record (2011)</a> — Explore fossil observations through geological time</li>
-            </ul>
-        </section>
-
-        <section>
-            <h2 style="font-size: 1em">Writing</h2>
-            <ul>
-                <li><a href="/writing/functional-specifications-for-infrastructure-engineers/">Functional Specifications for Infrastructure Engineers</a>
-                    <time datetime="2013-01-28">January 28, 2013</time>
+            <ul class="projects">
+                <li>
+                    <a href="/gallery/">
+                        <img src="/images/projects/gallery.jpg" width="600" height="400" alt="">
+                        Selected Artwork (2013-2026)
+                    </a>
+                    <div class="project-description">Generative artwork using Go, Java, &amp; JavaScript</div>
+                </li>
+                <li>
+                    <a href="https://stormvcs.ai">
+                        <img src="/images/projects/storm.jpg" width="600" height="400" alt="">
+                        Storm VCS (2026)
+                    </a>
+                    <div class="project-description">Agent-first version control with passive replication to all clones</div>
+                </li>
+                <li>
+                    <a href="/apps/rocks/">
+                        <img src="/images/projects/rocks.jpg" width="600" height="400" alt="">
+                        Rocks (2026)
+                    </a>
+                    <div class="project-description">Stone surfaces from fractal noise</div>
+                </li>
+                <li>
+                    <a href="/apps/astrocal/">
+                        <img src="/images/projects/astrocal.jpg" width="600" height="400" alt="">
+                        Astrocal (2026)
+                    </a>
+                    <div class="project-description">Moon and solar cycles in context</div>
+                </li>
+                <li>
+                    <a href="/apps/sortingmachine/">
+                        <img src="/images/projects/sorting.jpg" width="600" height="400" alt="">
+                        Sorting Machine (2012)
+                    </a>
+                    <div class="project-description">Quicksort and bubble sort in motion</div>
+                </li>
+                <li>
+                    <a href="/apps/fossilrecord/">
+                        <img src="/images/projects/fossil.png" width="886" height="682" alt="">
+                        Fossil Record (2011)
+                    </a>
+                    <div class="project-description">Explore fossil observations through geological time</div>
                 </li>
             </ul>
         </section>
 
         <p>
-            <strong>Talks & Demonstrations:</strong>
+            <strong>Writing</strong>
             <ul class="posts">
-                <li><a href="pdf/phillyete2015slides.pdf">Philly ETE 2015 - First, Movement: Using time-series data to better understand our products and infrastructure (pdf slides)</a></li>
-                <li><a href="https://vimeo.com/52398797">RICON 2012 - Modern Radiology for Distributed Systems</a> (<a href="pdf/distributed-systems-radiology.pdf">pdf slides</a>)</li>
-                <li><a href="https://vimeo.com/42902962">Boundary Tech Talks - Large-scale OLAP with Kobayashi</a> (<a href="pdf/large-scale-olap-with-kobayashi.pdf">pdf slides</a>)</li>
-                <li><a href="/apps/kobayashi/">Kobayashi Data Flows, Visual Explainer</a></li>
+                <li><a href="/writing/functional-specifications-for-infrastructure-engineers/">Functional Specifications for Infrastructure Engineers</a>
+                    <time datetime="2013-01-28">January 28, 2013</time>
+                </li>
+            </ul>
+        </p>
+
+        <p>
+            <strong>Talks</strong>
+            <ul class="posts">
+                <li><a href="pdf/phillyete2015slides.pdf">First, Movement: Using time-series data to better understand our products and infrastructure | Philly ETE 2015 (pdf slides)</a></li>
+                <li><a href="https://vimeo.com/52398797">Modern Radiology for Distributed Systems | RICON 2012</a> (<a href="pdf/distributed-systems-radiology.pdf">pdf slides</a>)</li>
+                <li><a href="https://youtu.be/dgveIy0Johg?si=MPtF10j3XjIvtiuv">Large-scale OLAP with Kobayashi | Boundary 2012</a> (<a href="pdf/large-scale-olap-with-kobayashi.pdf">pdf slides</a>)</li>
             </ul>
         </p>
 
