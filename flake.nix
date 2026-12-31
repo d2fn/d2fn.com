@@ -19,6 +19,7 @@
             pkgs.rsync
             (pkgs.writeShellScriptBin "serve" ''exec npm run dev -- "$@"'')
             (pkgs.writeShellScriptBin "deploy" "exec npm run deploy")
+            (pkgs.writeShellScriptBin "deploy-linode" ''exec npm run deploy-linode -- "$@"'')
           ];
         };
       });
