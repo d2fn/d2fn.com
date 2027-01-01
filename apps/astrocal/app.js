@@ -217,10 +217,9 @@ const cal = document.getElementById("cal");
 const popEl = document.getElementById("day-pop");
 let popAnchor = null;
 const today = new Date();
-const YEAR_KEY = "astrocal-year";
 const YEAR_MIN = 1000;
 const YEAR_MAX = 3000;
-let year = loadYear();
+let year = parseYear(new URLSearchParams(location.search).get("year")) ?? today.getFullYear();
 yearEl.textContent = String(year);
 document.title = "Astrocal · " + year;
 
@@ -231,22 +230,6 @@ function parseYear(value) {
   const parsed = Number(text);
   if (parsed < YEAR_MIN || parsed > YEAR_MAX) return null;
   return parsed;
-}
-
-function loadYear() {
-  const params = new URLSearchParams(location.search);
-  if (params.has("year")) {
-    const fromQuery = parseYear(params.get("year"));
-    if (fromQuery) return fromQuery;
-  }
-  try {
-    const stored = parseYear(localStorage.getItem(YEAR_KEY));
-    if (stored) return stored;
-  } catch {
-    // Private browsing can refuse storage.
-  }
-  const current = today.getFullYear();
-  return current >= YEAR_MIN && current <= YEAR_MAX ? current : YEAR_MIN;
 }
 
 let eventsByDay;
@@ -1833,21 +1816,12 @@ function paintYearControls() {
   document.getElementById("year-next").disabled = year >= YEAR_MAX;
 }
 
-function rememberYear() {
-  try {
-    localStorage.setItem(YEAR_KEY, String(year));
-  } catch {
-    // Private browsing can refuse storage. The choice still applies this session.
-  }
-  const url = new URL(location.href);
-  url.searchParams.set("year", String(year));
-  history.replaceState(null, "", url);
-}
-
 function commitYear(next) {
   const changed = next !== year;
   year = next;
-  rememberYear();
+  const url = new URL(location.href);
+  url.searchParams.set("year", String(year));
+  history.replaceState(null, "", url);
   paintYearControls();
   if (!changed) return;
   eventsByDay = indexSkyEvents();
