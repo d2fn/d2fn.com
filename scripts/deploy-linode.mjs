@@ -46,9 +46,20 @@ function inventory() {
   return { bytes, count: files.length, manifest }
 }
 
-function main(args) {
-  const preview = args.length === 1 && args[0] === '--prepare'
-  if (args.length && !preview) throw Error('Usage: deploy-linode [--prepare]')
+function activate(id) {
+  if (!/^[0-9]{8}T[0-9]{6}Z-[0-9a-f]{12,40}$/.test(id)) {
+    throw Error('Usage: activate-linode <release-id>')
+  }
+  run('ssh', [...ssh, host, helper, 'activate', id])
+  console.log('Activated ' + id)
+}
+
+function main([mode, ...args]) {
+  if (mode === 'activate' && args.length === 1) return activate(args[0])
+  const preview = mode === 'stage' && args.length === 1 && args[0] === '--prepare'
+  if (!preview && (args.length || !['stage', 'publish'].includes(mode))) {
+    throw Error('Usage: deploy-linode [--prepare] | activate-linode <release-id> | publish-linode')
+  }
   const revision = capture('git', ['rev-parse', 'HEAD']).trim()
   const changes = checkTree(revision, preview)
   run('npm', ['run', 'build'])
@@ -78,6 +89,7 @@ function main(args) {
   if (inventory().manifest !== manifest) throw Error('dist/ changed during staging')
   checkTree(revision, false)
   run('ssh', [...ssh, host, helper, 'seal', id])
+  if (mode === 'publish') return activate(id)
   console.log('Sealed for review. No activation.\n' + summary)
 }
 

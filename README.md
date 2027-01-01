@@ -16,6 +16,10 @@ changes. On later visits, just run `nix develop` and `serve`.
 - `npm run build` creates a clean static site in `dist/`.
 - `npm run preview` serves the most recent build.
 
+Run `dashboard` inside `nix develop` to start an SSH tunnel to `d@d2fn.com`
+and open http://127.0.0.1:17890/ in your default browser. Leave the command
+running while you use the dashboard. Press Ctrl-C to close the tunnel.
+
 Edit the homepage in `index.html`. Each app has its own `index.html`.
 
 | Dev server path | JavaScript entry |
@@ -50,7 +54,16 @@ run `npm run build && rsync -rcni dist/ ~/share/d2fn.com/`.
 The web server needs directory indexes enabled and no SPA fallback.
 Keep hidden directories such as `.git/` inaccessible from the web.
 
-## Stage a Linode release
+## Publish to Linode
+
+Inside a fresh `nix develop` shell, run `publish-linode` to build, upload,
+verify, seal and activate the current commit in one command. Start with a
+clean working tree. No Git push is required.
+
+To review before going live, run `deploy-linode` and wait for “Sealed for
+review”. Then run `activate-linode <release-id>` with the printed ID.
+Activation uses the existing release without rebuilding. To roll back,
+activate a previous known-good release ID.
 
 Inside `nix develop`, use `deploy-linode --prepare` to build and inventory
 `dist/` locally. This mode permits uncommitted changes and makes no SSH
@@ -62,7 +75,7 @@ verified host key for `d2fn-deploy@172.234.192.40` on port 22. Release IDs use
 UTC time and the first 12 characters of the commit. The script calls
 `d2fn-release begin`, uploads only the contents of `dist/` to a new incoming
 directory, verifies checksums with a dry run and calls `d2fn-release seal`
-only on success. It never activates a release. If staging fails, inspect
+only on success. `deploy-linode` stops there. If staging fails, inspect
 the incoming directory with the server operator before retrying with a new ID.
 
 Reports and per-file manifests stay in `output/linode/<id>/` outside

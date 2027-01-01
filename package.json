@@ -7,7 +7,9 @@
     "build": "vite build",
     "preview": "vite preview",
     "deploy": "npm run build && rsync -rc dist/ ~/share/d2fn.com/",
-    "deploy-linode": "node scripts/deploy-linode.mjs"
+    "deploy-linode": "node scripts/deploy-linode.mjs stage",
+    "activate-linode": "node scripts/deploy-linode.mjs activate",
+    "publish-linode": "node scripts/deploy-linode.mjs publish"
   },
   "devDependencies": {
     "vite": "^8.4.4"

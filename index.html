@@ -13,8 +13,17 @@
             justify-content: center;
             align-items: left;
             min-height: 100vh;
-            background-color: #f5f5f5; /* Light background for contrast */
+            background-color: white;
             font-family: 'Baskerville', 'Adobe Caslon', Garamond, Times, 'Nimbus Roman No9 L';
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background: url("/gallery/images/sierpinski-alien-language-small.webp") center / 760px auto repeat;
+            opacity: 0.20;
         }
 
         /* Styling for the card */
