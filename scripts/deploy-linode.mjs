@@ -83,7 +83,10 @@ function main([mode, ...args]) {
   const destination = host + ':/srv/d2fn.com/releases/.' + id + '.incoming/'
   checkTree(revision, false)
   run('ssh', [...ssh, host, helper, 'begin', id])
-  run('rsync', [...rsync, '-rcp', '--chmod=D755,F644', '--itemize-changes', 'dist/', destination])
+  // Reuse unchanged files even when Vite refreshes timestamps. Never use
+  // --inplace: sealed releases can share these inodes.
+  run('rsync', [...rsync, '-rcp', '--chmod=D755,F644', '--link-dest=/srv/d2fn.com/current',
+    '--itemize-changes', '--stats', 'dist/', destination])
   const diff = capture('rsync', [...rsync, '-rcni', '--delete', 'dist/', destination])
   if (diff) throw Error('Verification reported differences:\n' + diff)
   if (inventory().manifest !== manifest) throw Error('dist/ changed during staging')

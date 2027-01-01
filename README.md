@@ -73,8 +73,11 @@ After reviewing and committing changes, run `deploy-linode` to stage a fresh
 build. It requires a clean working tree, the existing SSH identity and a
 verified host key for `d2fn-deploy@172.234.192.40` on port 22. Release IDs use
 UTC time and the first 12 characters of the commit. The script calls
-`d2fn-release begin`, uploads only the contents of `dist/` to a new incoming
-directory, verifies checksums with a dry run and calls `d2fn-release seal`
+`d2fn-release begin` and stages `dist/` in a new incoming directory.
+Rsync compares checksums against `/srv/d2fn.com/current` and hard-links
+unchanged files on the Linode. Only new or changed files need data transfer.
+Treat releases as immutable because they share files. The script reports
+transfer statistics, verifies checksums with a dry run and calls `d2fn-release seal`
 only on success. `deploy-linode` stops there. If staging fails, inspect
 the incoming directory with the server operator before retrying with a new ID.
 
