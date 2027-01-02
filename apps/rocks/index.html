@@ -17,6 +17,11 @@
         overflow: hidden;
     }
 
+    /* The article supplies its own caption. Keep WebGL status messages visible. */
+    #frame:target ~ #instructions:has(br) {
+        display: none;
+    }
+
     #instructions {
         position: fixed;
         bottom: 24px;

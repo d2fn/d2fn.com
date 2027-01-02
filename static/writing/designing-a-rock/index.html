@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Designing a Rock · Dietrich Featherston</title>
+  <meta name="author" content="Dietrich Featherston">
+  <meta name="description" content="Follow a point on a sphere through three layers of simplex noise, then change the sampling radius to see how a rock takes shape.">
+  <link rel="stylesheet" href="/writing/styles.css">
+  <link rel="stylesheet" href="./figures.css">
+</head>
+<body>
+  <nav><a href="/">Dietrich Featherston</a><a href="/writing/">Writing</a></nav>
+  <main>
+    <article>
+      <header>
+        <time datetime="2027-01-01">January 1, 2027</time>
+        <h1>Designing a Rock</h1>
+      </header>
+      <p>
+			Let's say you want to generate a realistic looking rock. It could be for a 3d print, a Blender model, use in generative artwork, etc. Rocks have all different shapes. Rocks come in different textures and surface variation. Let's start with a model of a sphere upon which to base our model of a rock.
+
+			<!--
+				BEGIN PROMPT
+				insert diagram illustrating the model of a sphere showing parameters theta, phi, and r.
+			-->
+			</p>
+			<figure>
+				<svg viewBox="0 0 460 400" style="aspect-ratio: 460 / 400; max-width: 31rem; margin: auto" role="img" aria-labelledby="sphere-title sphere-desc">
+					<title id="sphere-title">Locating a point on a sphere</title>
+					<desc id="sphere-desc">The radius r runs from the center to P. The angle θ turns from the positive x-axis in the equatorial plane. The angle φ tilts down from the positive z-axis to the radius.</desc>
+					<defs>
+						<radialGradient id="sphere-shade" cx="32%" cy="22%" r="80%">
+							<stop stop-color="#fffefa"/>
+							<stop offset="1" stop-color="#dce2df"/>
+						</radialGradient>
+						<marker id="axis-tip" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">
+							<path d="M0 0L8 4L0 8Z" fill="#53615e"/>
+						</marker>
+					</defs>
+					<circle cx="230" cy="200" r="154" fill="url(#sphere-shade)" stroke="#8d9c98"/>
+					<g fill="none" stroke="#84938f" stroke-width="1.3">
+						<path d="M76 200A154 77 0 0 1 384 200" stroke-dasharray="5 5"/>
+						<path d="M76 200A154 77 0 0 0 384 200"/>
+						<path d="M230 66.6C310 81.1 374.7 152.6 374.7 226.3S310 347.9 230 333.4"/>
+					</g>
+					<g stroke="#53615e" stroke-width="1.5" marker-end="url(#axis-tip)">
+						<path d="M230 200L78 276"/>
+						<path d="M230 200L382 276"/>
+						<path d="M230 200V23"/>
+					</g>
+					<path d="M230 200L337.6 219.6V130.3" fill="none" stroke="#53615e" stroke-width="1.6" stroke-dasharray="5 4"/>
+					<path d="M179.1 225.5A72 36 0 0 0 297.7 212.3L230 200Z" fill="#2d7279" fill-opacity=".16"/>
+					<path d="M179.1 225.5A72 36 0 0 0 297.7 212.3" fill="none" stroke="#22656c" stroke-width="3"/>
+					<path d="M230 200V148Q255 152.6 271.9 172.8Z" fill="#df6933" fill-opacity=".18"/>
+					<path d="M230 148Q255 152.6 271.9 172.8" fill="none" stroke="#b63b0a" stroke-width="3"/>
+					<path d="M230 200L337.6 130.3" stroke="#b63b0a" stroke-width="3"/>
+					<circle cx="230" cy="200" r="4" fill="#253a3e"/>
+					<circle cx="337.6" cy="130.3" r="6" fill="#da480e" stroke="white" stroke-width="2"/>
+					<g font-family="Georgia, serif" font-size="23" font-style="italic" text-anchor="middle" fill="#253a3e">
+						<text x="63" y="289">x</text>
+						<text x="397" y="289">y</text>
+						<text x="248" y="25">z</text>
+						<text x="323" y="120">P</text>
+						<text x="220" y="260" fill="#18585f">θ</text>
+						<text x="263" y="145" fill="#a0330b">φ</text>
+						<text x="302" y="175" fill="#a0330b">r</text>
+					</g>
+				</svg>
+				<figcaption>To reach <var>P</var> from the center, turn through <var>θ</var> in the equatorial plane, starting at the positive <var>x</var>-axis. Tilt down from the positive <var>z</var>-axis by <var>φ</var> and travel a distance <var>r</var>. To shape the rock, I keep the two angles fixed for each vertex and vary <var>r</var>.</figcaption>
+			</figure>
+
+			<!--
+				END PROMPT
+			-->
+
+      <h2>Continuous Random Number Generation</h2>
+			<p>
+			Every rock is unique and needs an element of random noise so it feels organic. We'll use <a href="https://en.wikipedia.org/wiki/Simplex_noise">Simplex Noise</a> for our purposes here.
+			</p>  
+
+			<!--
+				BEGIN PROMPT
+				insert 3x 2d drawings of Simplex Noise at various levels of texture
+			-->
+			<p>
+			<figure>
+				<div class="samples">
+					<div><img src="simplex-2.webp" alt="Broad, smooth patches of light and dark in two-dimensional simplex noise.">Low variation</div>
+					<div><img src="simplex-8.webp" alt="Smaller patches of light and dark across a wider region of the same field.">Medium variation</div>
+					<div><img src="simplex-32.webp" alt="Fine, closely spaced variations across the widest region of the field.">High variation</div>
+				</div>
+			</figure>
+			</p>
+
+			<!--
+				END PROMPT
+			-->
+
+			<p>
+			These examples of Simplex noise are given in two dimensions, but Simplex noise works in N dimensions. Given an N-vector <var>v</var>, a Simplex noise function will return a continuous noise value, roughly on the range -1 to 1.
+			</p>
+			<p>
+			Our N-vector modeling the surface of the sphere is <var>p = [ r<sub>s</sub> &theta; &phi; ]</var>. But here <var>r<sub>s</sub></var> is used to sample from Simplex noise space and is used as an input. The output value gives the actual radius <var>r = f(r<sub>s</sub>, &theta;, &phi;)</var>. So how does our choice of <var>r<sub>s</sub></var> affect the characteristics of our generated rock?
+			</p>
+
+      <h2>Take a walk through noise</h2>
+			<p>Small values of <var>r<sub>s</sub></var> carve through a relatively small portion of the noise space which reduces the amount of variability. Large values see more variation. See the following illustration to see how our choice of <var>r<sub>s</sub></var> impact the range of noise values observed. Click and drag the red dots to see this effect.
+
+      <figure>
+        <div class="samples">
+          <div><div class="field" style="--diameter:17.2414%"></div>
+            <img class="trace" data-row="1" src="trace-1.svg" alt="One revolution at sampling radius 0.100.">
+            <var>r<sub>s</sub></var> = 0.100
+          </div>
+          <div><div class="field" style="--diameter:37.8793%"></div>
+            <img class="trace" data-row="4" src="trace-4.svg" alt="One revolution at sampling radius 0.220.">
+            <var>r<sub>s</sub></var> = 0.220
+          </div>
+          <div><div class="field" style="--diameter:83.2208%"></div>
+            <img class="trace" data-row="7" src="trace-7.svg" alt="One revolution at sampling radius 0.483.">
+            <var>r<sub>s</sub></var> = 0.483
+          </div>
+        </div>
+      </figure>
+
+      <p>We can now map this onto the equator of the rock and the surface.</p>
+
+      <figure class="experiment">
+        <div class="panels">
+          <div><div class="field" id="walk" style="--diameter:37.8793%"></div>Sample circle</div>
+          <div>
+            <svg viewBox="0 0 400 400" role="img" aria-label="Equatorial outline before centering, with a dashed reference circle of radius 0.33.">
+              <path id="outline" d="M367.06 200L366.41 197.1L365.55 194.22L364.42 191.38L363 188.6L361.32 185.89L359.47 183.24L357.57 180.65L355.75 178.11L354.03 175.6L352.39 173.13L350.73 170.7L348.95 168.34L347.03 166.05L345.05 163.83L343.13 161.65L341.38 159.46L339.89 157.23L338.72 154.93L337.88 152.52L337.28 150.03L336.76 147.5L336.1 145.01L335.16 142.63L333.87 140.4L332.31 138.3L330.59 136.31L328.81 134.37L327.03 132.46L325.31 130.54L323.7 128.58L322.19 126.58L320.75 124.55L319.33 122.51L317.89 120.48L316.39 118.5L314.82 116.58L313.19 114.71L311.57 112.84L309.96 110.95L308.37 109.07L306.73 107.22L305.02 105.44L303.19 103.78L301.2 102.27L299.05 100.95L296.78 99.78L294.46 98.71L292.17 97.64L290 96.46L287.97 95.16L286.02 93.77L284.08 92.38L282.09 91.06L280.02 89.87L277.88 88.78L275.74 87.71L273.68 86.55L271.69 85.27L269.71 83.98L267.65 82.83L265.43 81.96L263.04 81.44L260.52 81.22L257.93 81.22L255.35 81.3L252.84 81.32L250.46 81.13L248.24 80.61L246.17 79.72L244.17 78.63L242.13 77.64L239.95 77.04L237.59 77.04L235.09 77.63L232.52 78.62L229.97 79.79L227.49 80.92L225.12 81.82L222.87 82.36L220.71 82.52L218.63 82.35L216.58 82.04L214.51 81.85L212.4 82.01L210.27 82.6L208.15 83.5L206.05 84.53L204 85.53L201.98 86.39L200 87.02L198.03 87.39L196.07 87.54L194.11 87.58L192.14 87.65L190.19 87.88L188.26 88.34L186.37 88.98L184.5 89.69L182.64 90.38L180.78 90.99L178.91 91.5L177.04 91.96L175.16 92.42L173.32 92.98L171.51 93.67L169.75 94.49L168.02 95.39L166.31 96.3L164.63 97.27L162.99 98.32L161.39 99.41L159.77 100.42L158.08 101.23L156.27 101.79L154.34 102.09L152.31 102.23L150.24 102.34L148.21 102.59L146.28 103.08L144.5 103.88L142.87 104.92L141.31 106.08L139.73 107.19L138.04 108.14L136.21 108.9L134.3 109.57L132.38 110.27L130.49 111.03L128.64 111.88L126.85 112.83L125.14 113.89L123.51 115.05L121.94 116.29L120.4 117.57L118.85 118.85L117.28 120.12L115.66 121.36L114.01 122.57L112.31 123.78L110.57 124.96L108.78 126.13L106.96 127.31L105.13 128.51L103.25 129.71L101.33 130.91L99.43 132.16L97.67 133.54L96.13 135.1L94.87 136.83L93.85 138.71L92.97 140.67L92.08 142.62L91.03 144.48L89.72 146.21L88.12 147.83L86.34 149.4L84.57 151L82.95 152.71L81.59 154.55L80.42 156.48L79.33 158.45L78.22 160.43L77.05 162.41L75.82 164.39L74.57 166.39L73.37 168.43L72.29 170.52L71.38 172.66L70.73 174.87L70.39 177.15L70.35 179.47L70.64 181.82L71.25 184.19L72.07 186.55L72.91 188.88L73.6 191.16L74.04 193.4L74.23 195.61L74.25 197.8L74.21 200L74.25 202.2L74.49 204.38L75.03 206.55L75.93 208.68L77.21 210.74L78.79 212.74L80.5 214.67L82.11 216.57L83.45 218.46L84.48 220.37L85.25 222.31L85.8 224.27L86.24 226.26L86.66 228.26L87.17 230.23L87.87 232.15L88.82 233.99L90.07 235.72L91.55 237.34L93.1 238.91L94.54 240.48L95.73 242.13L96.62 243.88L97.22 245.76L97.62 247.74L97.94 249.78L98.32 251.81L98.83 253.79L99.53 255.69L100.36 257.52L101.27 259.32L102.18 261.12L103.07 262.94L103.96 264.78L104.85 266.63L105.74 268.49L106.67 270.33L107.72 272.1L108.94 273.74L110.29 275.27L111.68 276.77L112.99 278.35L114.14 280.07L115.12 281.96L116.01 283.99L116.88 286.07L117.84 288.11L118.94 290.02L120.23 291.77L121.68 293.34L123.22 294.81L124.79 296.26L126.35 297.73L127.92 299.21L129.48 300.71L131.05 302.23L132.63 303.74L134.27 305.19L135.99 306.54L137.76 307.8L139.57 309.02L141.36 310.28L143.12 311.64L144.84 313.1L146.55 314.62L148.29 316.13L150.09 317.58L151.96 318.9L153.93 320.02L155.98 320.94L158.08 321.73L160.19 322.52L162.27 323.4L164.32 324.44L166.33 325.65L168.34 326.99L170.37 328.36L172.44 329.64L174.58 330.77L176.78 331.71L179.01 332.51L181.27 333.25L183.54 334.04L185.82 334.92L188.11 335.9L190.43 336.88L192.78 337.75L195.17 338.45L197.57 338.95L200 339.23L202.43 339.34L204.86 339.28L207.28 339L209.68 338.48L212.06 337.8L214.41 337.13L216.78 336.66L219.18 336.5L221.65 336.71L224.2 337.24L226.82 337.98L229.5 338.77L232.2 339.46L234.89 339.92L237.54 340.1L240.16 340.04L242.76 339.85L245.38 339.67L248.06 339.59L250.8 339.58L253.6 339.63L256.45 339.72L259.34 339.81L262.26 339.85L265.18 339.79L268.08 339.59L270.94 339.23L273.74 338.68L276.45 337.91L279.07 336.96L281.65 335.88L284.2 334.75L286.76 333.59L289.32 332.42L291.87 331.2L294.37 329.89L296.8 328.46L299.16 326.91L301.44 325.27L303.7 323.59L305.98 321.92L308.34 320.32L310.79 318.8L313.33 317.36L315.95 315.95L318.58 314.52L321.21 313.03L323.8 311.47L326.35 309.83L328.85 308.12L331.32 306.34L333.78 304.52L336.25 302.67L338.68 300.76L341.05 298.77L343.34 296.69L345.53 294.51L347.58 292.22L349.48 289.81L351.21 287.3L352.82 284.71L354.34 282.06L355.81 279.39L357.28 276.71L358.81 274.06L360.45 271.44L362.16 268.83L363.92 266.23L365.68 263.6L367.42 260.93L369.08 258.22L370.62 255.44L372.01 252.59L373.21 249.67L374.17 246.67L374.75 243.57L374.88 240.37L374.57 237.11L373.95 233.81L373.19 230.54L372.44 227.31L371.8 224.14L371.25 221.03L370.69 217.94L370.04 214.88L369.36 211.84L368.71 208.84L368.13 205.87L367.61 202.93Z" fill="#dce2df" stroke="#253a3e" stroke-width="3"/>
+              <circle cx="200" cy="200" r="107.25" fill="none" stroke="#616963" stroke-width="2" stroke-dasharray="7 6"/>
+              <path id="ray" d="M200 200H367.05" stroke="#b63b0a" stroke-width="4"/>
+              <circle cx="200" cy="200" r="5" fill="#253a3e"/>
+              <circle id="vertex" cx="367.05" cy="200" r="10" fill="#da480e" stroke="white" stroke-width="3"/>
+            </svg>
+            Equator
+          </div>
+          <div><img id="rock" src="row-4.webp" alt="Shaded rock from the selected row.">Surface</div>
+        </div>
+        <div class="live-trace">
+          <img class="trace" id="trace" src="trace-4.svg#wide" alt="Rock radius around the selected equator.">
+        </div>
+        <label for="row"><var>r<sub>s</sub></var> = <span id="sample-radius">0.220</span></label>
+        <input id="row" type="range" min="1" max="7" step="1" value="4">
+      </figure>
+
+			<p>
+			<strong>
+			More radius means more noise variability in the same surface area and hence more surface roughness.
+			</strong>
+			</p>
+
+			<h2>Adding octaves for surface character</h2>
+
+			<p>
+			Simplex noise structure is pretty homogenous. One technique to add a bit of character is to sample multiples of the input N-vector <var>v</var> at varying amounts.
+			Say we have an additional pair of vectors: <var>F</var> giving the frequency multiplier on the input vector and <var>A</var> giving the multiplier on the noise function for a frequency. Our noise function then becomes:
+			</p>
+
+			<p>
+<var>
+f<sub>L</sub>(v) = A f( F v )
+</var>
+			</p>
+
+	If we define A and F with starting initial values of 1 and 0.5, respectively, then decay <var>A<sub>n</sub></var> by 0.5 and increase <var>F<sub>n</sub></var> by 1.5 to create a 5-vector, we can implement our new noise function as follows.
+
+	<!-- BEGIN PROMPT -->
+	<!-- add javascript code implementing the above noise function. then add a short blurb about lacunarity and fBm (fractal brownian motion) -->
+	<p>Let <code>f</code> be a Simplex noise function that takes a vector and returns a number. We can compute the five pairs of amplitudes and frequencies as we go.</p>
+
+	<pre><code>function fbm(v, f) {
+  let amplitude = 1
+  let frequency = 0.5
+  let sum = 0
+
+  for (let n = 0; n &lt; 5; n++) {
+    const point = v.map(x =&gt; x * frequency)
+    sum += amplitude * f(point)
+    amplitude *= 0.5
+    frequency *= 1.5
+  }
+
+  return sum
+}</code></pre>
+
+	<p>That frequency multiplier, 1.5, is called <em>lacunarity</em>. Each time we go around the same rock, we cover 50% more ground in noise space. Each pass also has half as much influence on the surface as the one before it.</p>
+
+	<p>This way of layering noise at several scales is commonly called <em>fractal Brownian motion</em> (fBm) in computer graphics. The first pass gives us the broad shape of the rock. By the fifth pass we’re picking up features about a fifth as wide, with only a sixteenth of the original amplitude. That’s enough to change how the light catches a ridge.</p>
+
+	<!-- END PROMPT -->
+
+
+	<!-- BEGIN PROMPT -->
+	<!-- 
+	<!-- Add a grid of 2d noise images like we have at the start of the article that show how the noise function looks differently as we independently vary lacunarity and amplitude decay. -->
+	<p>What happens if we change those two multipliers independently? Each square below starts with the same patch of Simplex noise. The middle square on the left uses the values from the code above.</p>
+
+	<figure>
+		<table style="width: 100%; border-spacing: .35em; font-variant-numeric: tabular-nums" aria-label="Five octaves of noise at three lacunarities and three amplitude multipliers">
+			<thead>
+				<tr><td></td><th colspan="3" scope="colgroup">Lacunarity</th></tr>
+				<tr><th scope="col">Amplitude<br>retained</th><th scope="col">1.5</th><th scope="col">2.0</th><th scope="col">3.0</th></tr>
+			</thead>
+			<tbody>
+				<tr>
+					<th scope="row">25%</th>
+					<td><img loading="lazy" src="fbm-15-25.webp" alt="Broad, smoothly shaded patches."></td>
+					<td><img loading="lazy" src="fbm-20-25.webp" alt="Small bends in the edges of the broad patches."></td>
+					<td><img loading="lazy" src="fbm-30-25.webp" alt="Faint ripples over the same broad patches."></td>
+				</tr>
+				<tr>
+					<th scope="row">50%</th>
+					<td><img loading="lazy" src="fbm-15-50.webp" alt="Soft folds interrupt the smoother areas."></td>
+					<td><img loading="lazy" src="fbm-20-50.webp" alt="Smaller, sharper folds within the larger shapes."></td>
+					<td><img loading="lazy" src="fbm-30-50.webp" alt="Fine grain across the larger shapes."></td>
+				</tr>
+				<tr>
+					<th scope="row">80%</th>
+					<td><img loading="lazy" src="fbm-15-80.webp" alt="Clusters of distinct light and dark spots."></td>
+					<td><img loading="lazy" src="fbm-20-80.webp" alt="A dense pattern of broken ridges."></td>
+					<td><img loading="lazy" src="fbm-30-80.webp" alt="High-contrast speckles at many scales."></td>
+				</tr>
+			</tbody>
+		</table>
+		<figcaption>All nine squares use five octaves, a starting frequency of 0.5 and the same shading scale. Read across a row to see the details get finer. Read down a column to see them get stronger.</figcaption>
+	</figure>
+
+	<!-- END PROMPT -->
+
+			<h2>Putting it all together</h2>
+
+
+	<!-- BEGIN PROMPT: add a canvas that shows the full rocks sketch from apps/rocks -->
+	<figure>
+		<iframe src="/apps/rocks/#frame" title="Rocks — interactive grid of 49 procedural rocks"
+			loading="lazy" style="display: block; width: 100%; aspect-ratio: 1; border: 0"></iframe>
+		<figcaption>Drag to rotate the rocks together. Hold Shift and move the pointer to move the light. The sampling radius increases from top to bottom, and lacunarity increases from left to right. <a href="/apps/rocks/">Open Rocks full size</a></figcaption>
+	</figure>
+
+	<!-- END PROMPT -->
+
+
+    </article>
+  </main>
+  <footer><a href="/writing/">← All writing</a><a href="/apps/rocks/">Explore Rocks →</a></footer>
+  <script src="sampling.js"></script>
+</body>
+</html>

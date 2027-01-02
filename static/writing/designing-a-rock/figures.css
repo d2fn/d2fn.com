@@ -1,0 +1,32 @@
+figure { margin: 1.6em 0; }
+figure, label { font: 500 clamp(.75rem, 2vw, .9rem)/1.45 system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+figcaption { margin-top: 1em; color: #605e55; font: .91rem/1.5 system-ui, sans-serif; }
+.sequence, .samples, .panels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2%; text-align: center; }
+.sequence { grid-template-columns: repeat(4, 1fr); gap: 0; }
+figure img, svg, .field { display: block; width: 100%; aspect-ratio: 1; margin-bottom: .45em; }
+.field { background: url(field.webp) center / cover; position: relative; }
+.field::before, .field::after { content: ""; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); border-radius: 50%; box-sizing: border-box; }
+.field::before { width: var(--diameter); aspect-ratio: 1; border: 2px solid #ea510c; box-shadow: 0 0 0 1px #fff9, inset 0 0 0 1px #fff9; }
+.field::after, .scrub::after { pointer-events: none; width: clamp(9px, 5%, 13px); aspect-ratio: 1; background: #da480e; border: 1.5px solid white; box-shadow: 0 0 0 1px #923006; }
+.field::after { left: var(--x, 100%); top: var(--y, 50%); }
+.field:not(.marked)::after { display: none; }
+.experiment { border-block: 1px solid #cdc8bf; padding-block: 1.4em .55em; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 1em; }
+.experiment .panels, .live-trace { grid-column: 1 / -1; }
+.experiment label { font: 1.15rem Georgia, serif; white-space: nowrap; }
+input { display: block; width: 100%; margin: 0; height: 40px; accent-color: #ad4015; cursor: pointer; }
+.equation { text-align: center; font-size: 1.12em; }
+pre { background: #efede6; padding: 1em; overflow: auto; font-size: clamp(.77rem, 3vw, 1rem); }
+@media (max-width: 480px) {
+  .sequence { grid-template-columns: repeat(2,1fr); }
+  .panels { font-size: .7rem; }
+}
+@media print { .experiment input { display: none; } .field { print-color-adjust: exact; } }
+figure .trace { aspect-ratio: 370 / 108; margin: .8em 0; }
+.live-trace { margin-top: .45em; }
+.live-trace .trace { aspect-ratio: 370 / 64; }
+.live-trace .scrub { --pad: 4px; }
+.scrub { --pad: 10px; position: relative; cursor: crosshair; touch-action: pan-y; user-select: none; padding-block: var(--pad); }
+.scrub:focus-visible { outline: 2px solid #794029; outline-offset: 3px; }
+.scrub .trace { margin: 0; pointer-events: none; }
+.scrub::after { content: ""; position: absolute; border-radius: 50%; box-sizing: border-box; transform: translate(-50%,-50%); left: var(--x); top: calc(var(--pad) + (100% - 2 * var(--pad)) * var(--y)); }
+.field, .panels svg { cursor: crosshair; touch-action: none; user-select: none; }

@@ -98,7 +98,7 @@
             list-style: none;
         }
 
-        .projects img {
+        .projects img, .projects a > svg {
             aspect-ratio: 3 / 2;
             object-fit: contain;
             display: block;
@@ -175,9 +175,27 @@
                     <div class="project-description">Agent-first version control with passive replication to all clones</div>
                 </li>
                 <li>
-                    <a href="/apps/rocks/">
-                        <img src="/images/projects/rocks.jpg" width="600" height="400" alt="">
-                        Rocks (2026)
+                    <a href="/writing/designing-a-rock/">
+                        <svg viewBox="0 0 600 400" aria-hidden="true">
+                            <svg x="71" y="5" width="458" height="256" viewBox="121 21 358 203" overflow="hidden">
+                                <image href="/images/projects/rocks.jpg" width="600" height="400"/>
+                            </svg>
+                            <g transform="translate(156 267)">
+                                <image href="/writing/designing-a-rock/field.webp" width="88" height="88"/>
+                                <circle cx="44" cy="44" r="17" fill="none" stroke="#df490d" stroke-width="4"/>
+                                <circle cx="61" cy="44" r="5" fill="#df490d" stroke="white" stroke-width="1.5"/>
+                                <g transform="translate(100 0)">
+                                    <polygon points="81,44 78,38 74,33 71,28 68,24 63,21 59,18 54,17 49,18 44,19 40,20 36,22 32,23 28,25 24,27 21,31 18,34 15,39 16,44 19,48 20,53 22,57 24,61 27,65 30,68 34,71 39,73 44,75 49,74 55,75 61,74 67,71 72,68 77,63 81,57 82,51" stroke="#253a3e" stroke-width="2.5" fill="#dce2df"/>
+                                    <circle cx="44" cy="44" r="24" fill="none" stroke="#616963" stroke-dasharray="4 3" stroke-width="1.5"/>
+                                    <path d="M44 44H81" stroke="#b63b0a" stroke-width="3"/>
+                                    <circle cx="81" cy="44" r="5" fill="#df490d" stroke="white" stroke-width="1.5"/>
+                                </g>
+                                <image href="/writing/designing-a-rock/row-4.webp" x="196" y="-4" width="96" height="96"/>
+                                <image href="/writing/designing-a-rock/trace-4.svg" y="93" width="288" height="44" preserveAspectRatio="none"/>
+                                <circle cx="4" cy="103" r="4" fill="#df490d"/>
+                            </g>
+                        </svg>
+                        Designing a Rock (2026)
                     </a>
                     <div class="project-description">Stone surfaces from fractal noise</div>
                 </li>
@@ -215,6 +233,9 @@
         <p>
             <strong>Writing</strong>
             <ul class="posts">
+                <li><a href="/writing/designing-a-rock/">Designing a Rock</a>
+                    <time datetime="2027-01-01">January 1, 2027</time>
+                </li>
                 <li><a href="/writing/functional-specifications-for-infrastructure-engineers/">Functional Specifications for Infrastructure Engineers</a>
                     <time datetime="2013-01-28">January 28, 2013</time>
                 </li>
